@@ -131,7 +131,8 @@ SLASRC = \
    sgerq2.o sgerqf.o sgesc2.o sgesdd.o sgesv.o  sgesvd.o sgesvdx.o sgesvdmr3.o sgesvx.o \
    sgetc2.o sgetf2.o sgetri.o \
    sggbak.o sggbal.o sgges.o  sgges3.o sggesx.o \
-   sggev.o  sggev3.o sggevx.o \
+   sggev.o  sggev3.o sggev4.o sggevx.o \
+   sggdef.o sgghd4.o sggprp.o slarev.o slatrn.o \
    sggglm.o sgghrd.o sgghd3.o sgglse.o sggqrf.o \
    sggrqf.o sggsvd3.o sggsvp3.o sgtcon.o sgtrfs.o sgtsv.o \
    sgtsvx.o sgttrf.o sgttrs.o sgtts2.o shgeqz.o \
@@ -226,7 +227,8 @@ CLASRC = \
    cgesvj.o cgejsv.o cgsvj0.o cgsvj1.o \
    cgesvx.o cgetc2.o cgetf2.o cgetri.o \
    cggbak.o cggbal.o cgges.o  cgges3.o cggesx.o \
-   cggev.o  cggev3.o cggevx.o cggglm.o \
+   cggev.o  cggev3.o cggev4.o cggevx.o cggglm.o \
+   cggdef.o cgghd4.o cggprp.o clarev.o clatrn.o \
    cgghrd.o cgghd3.o cgglse.o cggqrf.o cggrqf.o \
    cggsvd3.o cggsvp3.o \
    cgtcon.o cgtrfs.o cgtsv.o  cgtsvx.o cgttrf.o cgttrs.o cgtts2.o chbev.o \
@@ -335,7 +337,8 @@ DLASRC = \
    dgerq2.o dgerqf.o dgesc2.o dgesdd.o dgesv.o  dgesvd.o dgesvdx.o dgesvdmr3.o dgesvx.o \
    dgetc2.o dgetf2.o dgetrf.o dgetri.o \
    dgetrs.o dggbak.o dggbal.o dgges.o  dgges3.o dggesx.o \
-   dggev.o  dggev3.o dggevx.o \
+   dggev.o  dggev3.o dggev4.o dggevx.o \
+   dggdef.o dgghd4.o dggprp.o dlarev.o dlatrn.o \
    dggglm.o dgghrd.o dgghd3.o dgglse.o dggqrf.o \
    dggrqf.o dggsvd3.o dggsvp3.o dgtcon.o dgtrfs.o dgtsv.o \
    dgtsvx.o dgttrf.o dgttrs.o dgtts2.o dhgeqz.o \
@@ -431,7 +434,8 @@ ZLASRC = \
    zgesvx.o zgetc2.o zgetf2.o zgetrf.o \
    zgetri.o zgetrs.o \
    zggbak.o zggbal.o zgges.o  zgges3.o zggesx.o \
-   zggev.o  zggev3.o zggevx.o zggglm.o \
+   zggev.o  zggev3.o zggev4.o zggevx.o zggglm.o \
+   zggdef.o zgghd4.o zggprp.o zlarev.o zlatrn.o \
    zgghrd.o zgghd3.o zgglse.o zggqrf.o zggrqf.o \
    zggsvd3.o zggsvp3.o \
    zgtcon.o zgtrfs.o zgtsv.o  zgtsvx.o zgttrf.o zgttrs.o zgtts2.o zhbev.o \
