@@ -230,6 +230,10 @@ ctest_rfp.out: ctest_rfp.in LIN/xlintstrfc
 ztest_rfp.out: ztest_rfp.in LIN/xlintstrfz
 	@echo Testing COMPLEX16 LAPACK RFP prototype linear equation routines
 	./LIN/xlintstrfz < ztest_rfp.in > $@ 2>&1
+
+%csd1.out: csd1.in EIG/xeigtst%
+	@echo CSD: Testing scalar CS decomposition
+	./EIG/xeigtst$* < $< > $@ 2>&1
 #
 #
 # ======== SINGLE EIG TESTS ===========================
@@ -310,10 +314,6 @@ sgsv.out: gsv.in EIG/xeigtsts
 scsd.out: csd.in EIG/xeigtsts
 	@echo CSD: Testing CS Decomposition routines
 	./EIG/xeigtsts < csd.in > $@ 2>&1
-
-scsd1.out: csd1.in EIG/xeigtsts
-	@echo CSD: Testing scalar CS decomposition
-	./EIG/xeigtsts < csd1.in > $@ 2>&1
 
 slse.out: lse.in EIG/xeigtsts
 	@echo LSE: Testing Constrained Linear Least Squares routines
@@ -401,10 +401,6 @@ ccsd.out: csd.in EIG/xeigtstc
 	@echo CSD: Testing CS Decomposition routines
 	./EIG/xeigtstc < csd.in > $@ 2>&1
 
-ccsd1.out: csd1.in EIG/xeigtstc
-	@echo CSD: Testing scalar CS decomposition
-	./EIG/xeigtstc < csd1.in > $@ 2>&1
-
 clse.out: lse.in EIG/xeigtstc
 	@echo LSE: Testing Constrained Linear Least Squares routines
 	./EIG/xeigtstc < lse.in > $@ 2>&1
@@ -491,10 +487,6 @@ dcsd.out: csd.in EIG/xeigtstd
 	@echo CSD: Testing CS Decomposition routines
 	./EIG/xeigtstd < csd.in > $@ 2>&1
 
-dcsd1.out: csd1.in EIG/xeigtstd
-	@echo CSD: Testing scalar CS decomposition
-	./EIG/xeigtstd < csd1.in > $@ 2>&1
-
 dlse.out: lse.in EIG/xeigtstd
 	@echo LSE: Testing Constrained Linear Least Squares routines
 	./EIG/xeigtstd < lse.in > $@ 2>&1
@@ -580,10 +572,6 @@ zgsv.out: gsv.in EIG/xeigtstz
 zcsd.out: csd.in EIG/xeigtstz
 	@echo CSD: Testing CS Decomposition routines
 	./EIG/xeigtstz < csd.in > $@ 2>&1
-
-zcsd1.out: csd1.in EIG/xeigtstz
-	@echo CSD: Testing scalar CS decomposition
-	./EIG/xeigtstz < csd1.in > $@ 2>&1
 
 zlse.out: lse.in EIG/xeigtstz
 	@echo LSE: Testing Constrained Linear Least Squares routines
