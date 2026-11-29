@@ -300,6 +300,14 @@
             ELSE
 *
 *              C1 = -tau * v'*C2
+*
+*              Note: Since GEMV does not have a flag for conjugating the
+*              x vector (the input only array), we choose to use
+*              gemm with one dimension being 1 (so this is still a matrix-vector
+*              operation). This is done instead of gemv -> lacgv for ease
+*              of maintenance and readability. It is likely less performant
+*              on some hardware, but we leave that optimization to the vendor
+*
                CALL ZGEMM('Conjugate Transpose', 'No Transpose',
      $            1, N, M-1, -TAU, V, M, C(2,1), LDC, ZERO, C, LDC)
 *
@@ -385,6 +393,13 @@
             ELSE
 *
 *              C1 = -tau * C2*v'
+*
+*              Note: Since GEMV does not have a flag for conjugating the
+*              x vector (the input only array), we choose to use
+*              gemm with one dimension being 1 (so this is still a matrix-vector
+*              operation). This is done instead of gemv -> lacgv for ease
+*              of maintenance and readability. It is likely less performant
+*              on some hardware, but we leave that optimization to the vendor
 *
                CALL ZGEMM('No Transpose', 'Conjugate Transpose',
      $            M, 1, N-1, -TAU, C(1,2), LDC, V, INCV, ZERO,
@@ -473,8 +488,12 @@
 *
 *              C1 = -tau*v'*C2
 *
-*              note this is a hacky solution in place of adding
-*              a {c,z}gemcv that conjugates the vector x in zgemv
+*              Note: Since GEMV does not have a flag for conjugating the
+*              x vector (the input only array), we choose to use
+*              gemm with one dimension being 1 (so this is still a matrix-vector
+*              operation). This is done instead of gemv -> lacgv for ease
+*              of maintenance and readability. It is likely less performant
+*              on some hardware, but we leave that optimization to the vendor
 *
                CALL ZGEMM('Conjugate Transpose', 'No Transpose',
      $            1, N, M-1, -TAU, V, M-1, C, LDC,
@@ -561,6 +580,13 @@
             ELSE
 *
 *              C1 = -tau*C2*v'
+*
+*              Note: Since GEMV does not have a flag for conjugating the
+*              x vector (the input only array), we choose to use
+*              gemm with one dimension being 1 (so this is still a matrix-vector
+*              operation). This is done instead of gemv -> lacgv for ease
+*              of maintenance and readability. It is likely less performant
+*              on some hardware, but we leave that optimization to the vendor
 *
                CALL ZGEMM('No Tranpose', 'Conjugate Transpose',
      $               M, 1, N-1, -TAU, C, LDC, V, INCV,
