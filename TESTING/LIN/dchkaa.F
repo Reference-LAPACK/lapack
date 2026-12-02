@@ -171,6 +171,7 @@
      $                   DCHKPT, DCHKQ3, DCHKQP3RK, DCHKQL, DCHKQR,
      $                   DCHKRQ, DCHKSP, DCHKSY, DCHKSY_ROOK, DCHKSY_RK,
      $                   DCHKSY_AA, DCHKTB, DCHKTP, DCHKTR, DCHKTZ,
+     $                   DCHKTR_MOD,
      $                   DDRVGB, DDRVGE, DDRVGT, DDRVLS, DDRVPB, DDRVPO,
      $                   DDRVPP, DDRVPT, DDRVSP, DDRVSY, DDRVSY_ROOK,
      $                   DDRVSY_RK, DDRVSY_AA, ILAVER, DCHKLQTP,
@@ -826,6 +827,19 @@
      $                   NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
+         END IF
+*
+            ELSE IF( LSAMEN( 2, C2, 'TM' ) ) THEN
+*
+*        TM: modified triangular systems
+*
+         NTYPES = 10
+         CALL ALAREQ( PATH, NMATS, DOTYPE, NTYPES, NIN, NOUT )
+         IF( TSTCHK ) THEN
+            CALL DCHKTR_MOD( DOTYPE, NM, MVAL, NN, NVAL, THRESH,
+     $                       TSTERR, NOUT )
+         ELSE
+            WRITE( NOUT, FMT = 9989 ) PATH
          END IF
 *
       ELSE IF( LSAMEN( 2, C2, 'TR' ) ) THEN
