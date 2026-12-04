@@ -142,8 +142,8 @@ lapack_int API_SUFFIX(LAPACKE_cgesvdq_work)( int matrix_layout, char joba, char 
         }
 
         /* Call LAPACK function and adjust info */
-        LAPACK_cgesvdq( &joba, &jobp, &jobr, &jobu, &jobv, &m, &n, a, &lda_t,
-                         s, u, &ldu_t, v, &ldv_t, numrank, iwork, &liwork,
+        LAPACK_cgesvdq( &joba, &jobp, &jobr, &jobu, &jobv, &m, &n, a_t, &lda_t,
+                         s, u_t, &ldu_t, v_t, &ldv_t, numrank, iwork, &liwork,
                          cwork, &lcwork, rwork, &lrwork, &info );
         if( info < 0 ) {
             info = info - 1;
