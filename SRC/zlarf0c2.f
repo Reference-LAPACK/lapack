@@ -230,9 +230,9 @@
 *        where: v = [ 1 ], C = [ C1 ], and T=tau is a scalar
 *                   [ v ]      [ C2 ]
 *        with the following dimensions:
-*            v\in\R^{m-1}
-*            C1=0\in\R^{1\times n}
-*            C2  \in\R^{m-1\times n}
+*            v\in\C^{m-1}
+*            C1=0\in\C^{1\times n}
+*            C2  \in\C^{m-1\times n}
 *        since we are assuming that C1 is a zero row and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -325,9 +325,9 @@
 *        where: V = [ 1 v ], C = [ C1 C2 ], and T=tau is a scalar
 *
 *        with the following dimensions:
-*            v   \in\R^{1\times n-1}
-*            C1=0\in\R^{m\times   1}
-*            C2  \in\R^{m\times n-1}
+*            v   \in\C^{1\times n-1}
+*            C1=0\in\C^{m\times   1}
+*            C2  \in\C^{m\times n-1}
 *        since we are assuming that C1 is a zero column, and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -419,9 +419,9 @@
 *        where: V = [ v ] and C = [ C2 ] and T=tau is a scalar
 *                   [ 1 ]         [ C1 ]
 *        with the following dimensions:
-*            v\in\R^{m-1\times 1}
-*            C1=0\in\R^{1\times n}
-*            C2  \in\R^{m-1\times n}
+*            v\in\C^{m-1\times 1}
+*            C1=0\in\C^{1\times n}
+*            C2  \in\C^{m-1\times n}
 *        since we are assuming that C1 is a zero row and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -513,9 +513,9 @@
 *        we are computing C = CH = C(I - V'TV)
 *        where: V = [ v 1 ] and C = [ C2 C1 ] and T=tau is a scalar
 *        with the following dimensions:
-*            v\in\R^{1\times n-1}
-*            C1=0\in\R^{m\times 1}
-*            C2  \in\R^{m\times n-1}
+*            v\in\C^{1\times n-1}
+*            C1=0\in\C^{m\times 1}
+*            C2  \in\C^{m\times n-1}
 *        since we are assuming that C1 is a zero column and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
