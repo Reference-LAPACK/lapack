@@ -159,6 +159,7 @@ set_target_properties(
   ${BLASLIB} PROPERTIES
   VERSION ${LAPACK_VERSION}
   SOVERSION ${LAPACK_MAJOR_VERSION}
+  ${_lapack_spdx_license}
   )
 lapack_add_coverage(${BLASLIB})
 lapack_install_library(${BLASLIB})
