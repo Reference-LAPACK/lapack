@@ -27,14 +27,14 @@
 *>
 *> \verbatim
 *>
-*> CLARF0C2 applies a real elementary reflector H to a real M-by-N
+*> CLARF0C2 applies a real elementary reflector H to a complex M-by-N
 *> matrix C with a 0 row/column , from either the left or the right.
 *> H is represented in the
 *> form
 *>
 *>       H = I - \tau*v*v**T
 *>
-*> where tau is a real scalar and v is a real vector.
+*> where tau is a complex scalar and v is a complex vector.
 *>
 *> If tau = 0, then H is taken to be the unit matrix.
 *>
@@ -137,7 +137,7 @@
 *>              ( v4 )         ( v4 )
 *>              ( v5 )         (  1 )
 *>
-*>  Also see clarf1f and clarf1l along with their usage in org{2r,2l,r2,l2}
+*>  Also see clarf1f and clarf1l along with their usage in ung{2r,2l,r2,l2}
 *>  for a similar routine but without the assumed 0 block in C.
 *> \endverbatim
 *>
@@ -230,9 +230,9 @@
 *        Where: v = [ 1 ], C = [ C1 ], and T=tau is a scalar
 *                   [ v ]      [ C2 ]
 *        with the following dimensions:
-*            v\in\R^{m-1}
-*            C1=0\in\R^{1\times n}
-*            C2  \in\R^{m-1\times n}
+*            v\in\C^{m-1}
+*            C1=0\in\C^{1\times n}
+*            C2  \in\C^{m-1\times n}
 *        Since we are assuming that C1 is a zero row and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -325,9 +325,9 @@
 *        Where: V = [ 1 v ], C = [ C1 C2 ], and T=tau is a scalar
 *
 *        with the following dimensions:
-*            v   \in\R^{1\times n-1}
-*            C1=0\in\R^{m\times   1}
-*            C2  \in\R^{m\times n-1}
+*            v   \in\C^{1\times n-1}
+*            C1=0\in\C^{m\times   1}
+*            C2  \in\C^{m\times n-1}
 *        Since we are assuming that C1 is a zero column, and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -419,9 +419,9 @@
 *        Where: V = [ v ] and C = [ C2 ] and T=tau is a scalar
 *                   [ 1 ]         [ C1 ]
 *        with the following dimensions:
-*            v\in\R^{m-1\times 1}
-*            C1=0\in\R^{1\times n}
-*            C2  \in\R^{m-1\times n}
+*            v\in\C^{m-1\times 1}
+*            C1=0\in\C^{1\times n}
+*            C2  \in\C^{m-1\times n}
 *        Since we are assuming that C1 is a zero row and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.
@@ -513,9 +513,9 @@
 *        We are computing C = CH = C(I - V'TV)
 *        Where: V = [ v 1 ] and C = [ C2 C1 ] and T=tau is a scalar
 *        with the following dimensions:
-*            v\in\R^{1\times n-1}
-*            C1=0\in\R^{m\times 1}
-*            C2  \in\R^{m\times n-1}
+*            v\in\C^{1\times n-1}
+*            C1=0\in\C^{m\times 1}
+*            C2  \in\C^{m\times n-1}
 *        Since we are assuming that C1 is a zero column and it will be
 *        overwritten on exit, we can use this spot as a temporary workspace
 *        without having to allocate anything extra.

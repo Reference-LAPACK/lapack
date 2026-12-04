@@ -27,14 +27,14 @@
 *>
 *> \verbatim
 *>
-*> ZLARF0C2 applies a dble elementary reflector H to a dble M-by-N
+*> ZLARF0C2 applies a complex elementary reflector H to a complex M-by-N
 *> matrix C with a 0 row/column , from either the left or the right.
 *> H is represented in the
 *> form
 *>
 *>       H = I - \tau*v*v**T
 *>
-*> where tau is a dble scalar and v is a dble vector.
+*> where tau is a complex scalar and v is a complex vector.
 *>
 *> if tau = 0, then H is taken to be the unit matrix.
 *>
