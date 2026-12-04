@@ -44,7 +44,7 @@ lapack_int API_SUFFIX(LAPACKE_dgesvdq)( int matrix_layout, char joba, char jobp,
     lapack_int iwork_query;
     lapack_int lwork = -1;
     double* work = NULL;
-    double work_query;
+    double work_query[2];
     lapack_int lrwork = -1;
     double* rwork = NULL;
     double rwork_query;
@@ -60,16 +60,16 @@ lapack_int API_SUFFIX(LAPACKE_dgesvdq)( int matrix_layout, char joba, char jobp,
         }
     }
 #endif
-    /* Query optimal working array(s) size */
+    /* The query returns both optimal and minimal workspace sizes. */
     info = API_SUFFIX(LAPACKE_dgesvdq_work)( matrix_layout, joba, jobp, jobr, jobu, jobv,
                                  m, n, a, lda, s, u, ldu, v, ldv, numrank,
-                                 &iwork_query, liwork, &work_query, lwork,
+                                 &iwork_query, liwork, work_query, lwork,
                                  &rwork_query, lrwork );
     if( info != 0 ) {
         goto exit_level_0;
     }
     liwork = iwork_query;
-    lwork = (lapack_int)work_query;
+    lwork = (lapack_int)work_query[0];
     lrwork = (lapack_int)rwork_query;
     /* Allocate memory for work arrays */
     iwork = (lapack_int*)LAPACKE_malloc( sizeof(lapack_int) * liwork );
