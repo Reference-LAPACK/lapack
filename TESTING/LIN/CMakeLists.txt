@@ -13,6 +13,7 @@ set(SLINTST
   schksp.f schksy.f schksy_rook.f schksy_rk.f
   schksy_aa.f schksy_aa_2stage.f
   schktb.f schktp.f schktr.f
+  schktr_mod.f serrtr_mod.f
   schktz.f
   sdrvgt.f sdrvls.f sdrvpb.f
   sdrvpp.f sdrvpt.f sdrvsp.f sdrvsy_rook.f sdrvsy_rk.f
@@ -64,6 +65,7 @@ set(CLINTST
   cchksy_aa.f cchksy_aa_2stage.f
   cchktb.f
   cchktp.f cchktr.f cchktz.f
+  cchktr_mod.f cerrtr_mod.f
   cdrvgt.f cdrvhe_rook.f cdrvhe_rk.f
   cdrvhe_aa.f cdrvhe_aa_2stage.f cdrvsy_aa_2stage.f
   cdrvhp.f
@@ -120,6 +122,7 @@ set(DLINTST
   dchksp.f dchksy.f dchksy_rook.f dchksy_rk.f
   dchksy_aa.f dchksy_aa_2stage.f
   dchktb.f dchktp.f dchktr.f
+  dchktr_mod.f derrtr_mod.f
   dchktz.f
   ddrvgt.f ddrvls.f ddrvpb.f
   ddrvpp.f ddrvpt.f ddrvsp.f ddrvsy_rook.f ddrvsy_rk.f
@@ -172,6 +175,7 @@ set(ZLINTST
   zchksy_aa.f zchksy_aa_2stage.f
   zchktb.f
   zchktp.f zchktr.f zchktz.f
+  zchktr_mod.f zerrtr_mod.f
   zdrvgt.f zdrvhe_rook.f zdrvhe_rk.f
   zdrvhe_aa.f zdrvhe_aa_2stage.f
   zdrvhp.f

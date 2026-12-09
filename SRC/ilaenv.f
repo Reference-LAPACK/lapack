@@ -696,6 +696,22 @@
 *
             NX = 64
          END IF
+      ELSE IF( C2.EQ.'TR' ) THEN
+         IF( C3.EQ.'SM_' ) THEN
+*
+*           Note that this would match on trsm_* if any other routines
+*           would use a crossover point with a similar name must
+*           differentiate here.
+*
+            NX = 64
+         ELSE IF( C3.EQ.'TRI' ) THEN
+*
+*           Note that this would match on trtri* if any other routines
+*           would use a crossover point with a similar name must
+*           differentiate here.
+*
+            NX = 64
+         END IF
       END IF
       ILAENV = NX
       RETURN
