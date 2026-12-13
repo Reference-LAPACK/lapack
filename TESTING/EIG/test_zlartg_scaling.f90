@@ -1,7 +1,6 @@
 ! Check scaled rotations with norms just below the overflow threshold.
 program test_zlartg_scaling
   use, intrinsic :: iso_fortran_env, only: wp => real64
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
   real(wp), parameter :: one = 1.0_wp, limit = huge(one)
   real(wp) :: x, y
@@ -30,9 +29,9 @@ contains
     external :: zlartg
 
     call zlartg(f, g, c, s, r)
-    if (.not. ieee_is_finite(real(r, wp)) .or. .not. ieee_is_finite(aimag(r))) &
-      error stop 'nonfinite rotation result'
-    if (abs(r / limit - phase) > 2 * epsilon(one)) error stop 'incorrect rotation result'
+    ! Dividing complex r by HUGE can overflow even when r is correct.
+    ! Negated comparisons also reject NaNs.
+    if (.not. (abs(r - phase * limit) <= 2 * epsilon(one) * limit)) error stop 'incorrect rotation result'
     if (.not. (abs(c**2 + abs(s)**2 - one) <= 4 * epsilon(one))) error stop 'nonunit rotation'
   end subroutine check
 end program test_zlartg_scaling
