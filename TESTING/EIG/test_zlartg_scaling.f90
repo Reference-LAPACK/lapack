@@ -9,7 +9,7 @@ program test_zlartg_scaling
   ! x is one ulp below HUGE. The imaginary component raises the
   ! exact norm by about 0.77 ulp, so it rounds to HUGE.
   x = nearest(limit, -one)
-  y = scale(0.875_wp * sqrt(epsilon(one)), maxexponent(one))
+  y = scale(1.75_wp * sqrt(epsilon(one)), maxexponent(one) - 1)
   call check(cmplx(one, 0, wp), cmplx(x, y, wp), cmplx(one, 0, wp))
 
   ! With a common scale, f2/h2 is subnormal in the cosine calculation.
@@ -18,7 +18,7 @@ program test_zlartg_scaling
 
   ! Both inputs are large. In units of spacing(HUGE), y is the
   ! integer part of sqrt(HUGE**2 - x**2) computed in exact arithmetic.
-  x = scale(233.0_wp / 256, maxexponent(one))
+  x = scale(233.0_wp / 128, maxexponent(one) - 1)
   y = 3731368599032083.0_wp * spacing(limit)
   call check(cmplx(0, -x, wp), cmplx(y, 0, wp), cmplx(0, -one, wp))
 
