@@ -11,12 +11,12 @@
 *       SUBROUTINE ZTRSM_LVL2_MOD(SIDE,UPLO,TRANSA,DIAG,M,N,ALPHA,A,LDA,B,LDB)
 *
 *       .. scalar arguments ..
-*       COMPLEX ALPHA
+*       COMPLEX*16 ALPHA
 *       INTEGER LDA,LDB,M,N
 *       CHARACTER DIAG,SIDE,TRANSA,UPLO
 *       ..
 *       .. array arguments ..
-*       COMPLEX A(LDA,*),B(LDB,*)
+*       COMPLEX*16 A(LDA,*),B(LDB,*)
 *       ..
 *
 *
@@ -113,7 +113,7 @@
 *>
 *> \param[in] ALPHA
 *> \verbatim
-*>          ALPHA is COMPLEX.
+*>          ALPHA is COMPLEX*16.
 *>           on entry, ALPHA specifies the scalar alpha. when alpha is
 *>           zero then A is not referenced and B need not be set before
 *>           entry.
@@ -121,7 +121,7 @@
 *>
 *> \param[in] A
 *> \verbatim
-*>          A is COMPLEX array, dimension ( LDA, k ),
+*>          A is COMPLEX*16 array, dimension ( LDA, k ),
 *>           where k is m when SIDE = 'L' or 'l'
 *>             and k is n when SIDE = 'R' or 'r'.
 *>           before entry with UPLO = 'U' or 'u', the leading k by k
@@ -147,7 +147,7 @@
 *>
 *> \param[in,out] B
 *> \verbatim
-*>          B is COMPLEX array, dimension ( LDB, N )
+*>          B is COMPLEX*16 array, dimension ( LDB, N )
 *>           before entry, the leading m by n part of the array B must
 *>           contain the right-hand side matrix B, and on exit is
 *>           overwritten by the solution matrix X.
@@ -235,7 +235,7 @@
       EXTERNAL LSAME
 *     ..
 *     .. external subroutines ..
-      EXTERNAL XERBLA, ZLASET, ZSCAL
+      EXTERNAL XERBLA, ZLASET, ZSCAL, ZTRSM
 *     ..
 *     .. intrinsic functions ..
       INTRINSIC MAX,CONJG
@@ -258,7 +258,6 @@
       ELSE
          NROWA = N
       END IF
-      NOUNIT = LSAME(DIAG,'N')
       UPPER = LSAME(UPLO,'U')
 *
       INFO = 0
@@ -291,7 +290,7 @@
 *
       IF (M.EQ.0 .OR. N.EQ.0) RETURN
 *
-*     and when  alpha.eq.zero.
+*     and when alpha.eq.zero.
 *
       IF (ALPHA.EQ.ZERO) THEN
 
@@ -301,11 +300,18 @@
 *
 *     start the operations.
 *
-      LSIDE = LSAME(SIDE,'L')
       NOUNIT = LSAME(DIAG,'N')
-      UPPER = LSAME(UPLO,'U')
       NOTRAN = LSAME(TRANSA,'N')
       CONJA = LSAME(TRANSA,'C')
+*
+*     If the matrix is unit triangular, it's exactly the same as a trsm
+*     so rely on the existing routine
+*
+      IF( .NOT.NOUNIT ) THEN
+         CALL ZTRSM(SIDE, UPLO, TRANSA, DIAG, M, N, ALPHA, A, LDA,
+     $      B, LDB)
+         RETURN
+      END IF
 *
 *     pre-scale by alpha if necessary
 *

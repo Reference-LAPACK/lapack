@@ -1,4 +1,4 @@
-*> \brief \b DTRSM_lvl2_mod solves a singular triangular system
+*> \brief \b DTRSM_LVL2_MOD solves a singular triangular system
 *
 *  =========== DOCUMENTATION ===========
 *
@@ -235,7 +235,7 @@
       EXTERNAL LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL XERBLA, DLASET, DSCAL
+      EXTERNAL XERBLA, DLASET, DSCAL, DTRSM
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC MAX
@@ -258,7 +258,6 @@
       ELSE
          NROWA = N
       END IF
-      NOUNIT = LSAME(DIAG,'N')
       UPPER = LSAME(UPLO,'U')
 *
       INFO = 0
@@ -291,7 +290,7 @@
 *
       IF (M.EQ.0 .OR. N.EQ.0) RETURN
 *
-*     And when  alpha.eq.zero.
+*     And when alpha.eq.zero.
 *
       IF (ALPHA.EQ.ZERO) THEN
 
@@ -301,10 +300,17 @@
 *
 *     Start the operations.
 *
-      LSIDE = LSAME(SIDE,'L')
       NOUNIT = LSAME(DIAG,'N')
-      UPPER = LSAME(UPLO,'U')
       NOTRAN = LSAME(TRANSA,'N')
+*
+*     If the matrix is unit triangular, it's exactly the same as a trsm
+*     so rely on the existing routine
+*
+      IF( .NOT.NOUNIT ) THEN
+         CALL DTRSM(SIDE, UPLO, TRANSA, DIAG, M, N, ALPHA, A, LDA,
+     $      B, LDB)
+         RETURN
+      END IF
 *
 *     Pre-scale by alpha if necessary
 *
@@ -484,6 +490,6 @@
       END IF
       RETURN
 *
-*     End of DTRSM
+*     End of DTRSM_LVL2_MOD
 *
       END

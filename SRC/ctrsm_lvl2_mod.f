@@ -235,7 +235,7 @@
       EXTERNAL LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL XERBLA, CLASET, CSCAL
+      EXTERNAL XERBLA, CLASET, CSCAL, CTRSM
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC MAX,CONJG
@@ -258,7 +258,6 @@
       ELSE
          NROWA = N
       END IF
-      NOUNIT = LSAME(DIAG,'N')
       UPPER = LSAME(UPLO,'U')
 *
       INFO = 0
@@ -291,7 +290,7 @@
 *
       IF (M.EQ.0 .OR. N.EQ.0) RETURN
 *
-*     And when  alpha.eq.zero.
+*     And when alpha.eq.zero.
 *
       IF (ALPHA.EQ.ZERO) THEN
 
@@ -299,13 +298,21 @@
          RETURN
       END IF
 *
+*
 *     Start the operations.
 *
-      LSIDE = LSAME(SIDE,'L')
       NOUNIT = LSAME(DIAG,'N')
-      UPPER = LSAME(UPLO,'U')
       NOTRAN = LSAME(TRANSA,'N')
       CONJA = LSAME(TRANSA,'C')
+*
+*     If the matrix is unit triangular, it's exactly the same as a trsm
+*     so rely on the existing routine
+*
+      IF( .NOT.NOUNIT ) THEN
+         CALL CTRSM(SIDE, UPLO, TRANSA, DIAG, M, N, ALPHA, A, LDA,
+     $      B, LDB)
+         RETURN
+      END IF
 *
 *     Pre-scale by alpha if necessary
 *
