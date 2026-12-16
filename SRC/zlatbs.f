@@ -265,10 +265,11 @@
      $                   TWO = 2.0D+0 )
 *     ..
 *     .. Local Scalars ..
-      LOGICAL            NOTRAN, NOUNIT, UPPER
-      INTEGER            I, IMAX, J, JFIRST, JINC, JLAST, JLEN, MAIND
+      LOGICAL            NOTRAN, NOUNIT, UPPER, TAILOK, TSTBND
+      INTEGER            I, IMAX, ITAIL, ITL1, ITL2, J, JFIRST, JINC,
+     $                   JLAST, JLEN, MAIND
       DOUBLE PRECISION   BIGNUM, GROW, REC, SMLNUM, TJJ, TMAX, TSCAL,
-     $                   XBND, XJ, XMAX
+     $                   XBND, XJ, XMAX, XTAIL, XTCHK
       COMPLEX*16         CSUMJ, TJJS, USCAL, ZDUM
 *     ..
 *     .. External Functions ..
@@ -577,10 +578,31 @@
 *
 *           Solve A * x = b
 *
+*           XMAX bounds abs(x(i)) only for the entries of the unsolved
+*           part of x that the band updates have changed.  The rest of
+*           the unsolved part of x, the tail x(ITL1:ITL2), is only ever
+*           scaled, so XTAIL >= max(abs(x(ITL1:ITL2))), with equality
+*           if ITL1 <= ITAIL <= ITL2.  The exact maximum of the tail is
+*           only searched for when XTAIL could change a scaling
+*           decision, so the cost is O(N*KD) instead of O(N**2), while
+*           every scaling decision is the same as with XMAX equal to the
+*           maximum over the whole unsolved part of x.
+*
+            ITAIL = IZAMAX( N, X, 1 )
+            XTAIL = CABS1( X( ITAIL ) )
+            IF( UPPER ) THEN
+               ITL1 = 1
+               ITL2 = 0
+            ELSE
+               ITL1 = N + 1
+               ITL2 = N
+            END IF
+*
             DO 120 J = JFIRST, JLAST, JINC
 *
 *              Compute x(j) = b(j) / A(j,j), scaling x if necessary.
 *
+               TAILOK = .FALSE.
                XJ = CABS1( X( J ) )
                IF( NOUNIT ) THEN
                   TJJS = AB( MAIND, J )*TSCAL
@@ -600,6 +622,15 @@
 *                          Scale x by 1/b(j).
 *
                         REC = ONE / XJ
+                        IF( ITL1.LE.ITL2 ) THEN
+                           IF( ITAIL.LT.ITL1 .OR. ITAIL.GT.ITL2 )
+     $                        ITAIL = ITL1 - 1 + IZAMAX( ITL2-ITL1+1,
+     $                                X( ITL1 ), 1 )
+                           XTAIL = CABS1( X( ITAIL ) )
+                           XTCHK = XTAIL*REC
+                           TAILOK = .TRUE.
+                           ITAIL = 0
+                        END IF
                         CALL ZDSCAL( N, REC, X, 1 )
                         SCALE = SCALE*REC
                         XMAX = XMAX*REC
@@ -624,6 +655,15 @@
 *
                         REC = REC / CNORM( J )
                      END IF
+                     IF( ITL1.LE.ITL2 ) THEN
+                        IF( ITAIL.LT.ITL1 .OR. ITAIL.GT.ITL2 )
+     $                     ITAIL = ITL1 - 1 + IZAMAX( ITL2-ITL1+1,
+     $                             X( ITL1 ), 1 )
+                        XTAIL = CABS1( X( ITAIL ) )
+                        XTCHK = XTAIL*REC
+                        TAILOK = .TRUE.
+                        ITAIL = 0
+                     END IF
                      CALL ZDSCAL( N, REC, X, 1 )
                      SCALE = SCALE*REC
                      XMAX = XMAX*REC
@@ -642,8 +682,36 @@
                   XJ = ONE
                   SCALE = ZERO
                   XMAX = ZERO
+                  XTAIL = ZERO
                END IF
   110          CONTINUE
+*
+*              Include the tail of x in XMAX if it matters.
+*
+               IF( TAILOK ) THEN
+                  XMAX = MAX( XMAX, XTCHK )
+               ELSE IF( ITL1.LE.ITL2 .AND. XTAIL.GT.XMAX ) THEN
+                  IF( ITAIL.LT.ITL1 .OR. ITAIL.GT.ITL2 ) THEN
+*
+*                    XTAIL is only a bound.  Find the exact maximum
+*                    of the tail only if the bound could trigger a
+*                    rescaling below.
+*
+                     IF( XJ.GT.ONE ) THEN
+                        TSTBND = CNORM( J ).GT.
+     $                           ( BIGNUM-XTAIL )*( ONE / XJ )
+                     ELSE
+                        TSTBND = XJ*CNORM( J ).GT.( BIGNUM-XTAIL )
+                     END IF
+                     IF( TSTBND )
+     $                  ITAIL = ITL1 - 1 +
+     $                          IZAMAX( ITL2-ITL1+1, X( ITL1 ), 1 )
+                  END IF
+                  IF( ITAIL.GE.ITL1 .AND. ITAIL.LE.ITL2 ) THEN
+                     XTAIL = CABS1( X( ITAIL ) )
+                     XMAX = MAX( XMAX, XTAIL )
+                  END IF
+               END IF
 *
 *              Scale x if necessary to avoid overflow when adding a
 *              multiple of column j of A.
@@ -656,6 +724,7 @@
 *
                      REC = REC*HALF
                      CALL ZDSCAL( N, REC, X, 1 )
+                     ITAIL = 0
                      SCALE = SCALE*REC
                   END IF
                ELSE IF( XJ*CNORM( J ).GT.( BIGNUM-XMAX ) ) THEN
@@ -663,6 +732,7 @@
 *                 Scale x by 1/2.
 *
                   CALL ZDSCAL( N, HALF, X, 1 )
+                  ITAIL = 0
                   SCALE = SCALE*HALF
                END IF
 *
@@ -676,8 +746,14 @@
                      JLEN = MIN( KD, J-1 )
                      CALL ZAXPY( JLEN, -X( J )*TSCAL,
      $                           AB( KD+1-JLEN, J ), 1, X( J-JLEN ), 1 )
-                     I = IZAMAX( J-1, X, 1 )
+*
+*                    x(j-1) is solved next, so it must be in the
+*                    searched window even if KD = 0.
+*
+                     JLEN = MAX( JLEN, 1 )
+                     I = J - JLEN - 1 + IZAMAX( JLEN, X( J-JLEN ), 1 )
                      XMAX = CABS1( X( I ) )
+                     ITL2 = J - JLEN - 1
                   END IF
                ELSE IF( J.LT.N ) THEN
 *
@@ -689,8 +765,14 @@
                   IF( JLEN.GT.0 )
      $               CALL ZAXPY( JLEN, -X( J )*TSCAL, AB( 2, J ), 1,
      $                           X( J+1 ), 1 )
-                  I = J + IZAMAX( N-J, X( J+1 ), 1 )
+*
+*                 x(j+1) is solved next, so it must be in the
+*                 searched window even if KD = 0.
+*
+                  JLEN = MAX( JLEN, 1 )
+                  I = J + IZAMAX( JLEN, X( J+1 ), 1 )
                   XMAX = CABS1( X( I ) )
+                  ITL1 = J + JLEN + 1
                END IF
   120       CONTINUE
 *
