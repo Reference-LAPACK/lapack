@@ -224,6 +224,21 @@
       EPS = SLAMCH( 'Precision' )
       TOL = EPS*HUNDRD
       TOL2 = TOL**2
+      IF( PP.EQ.2 ) THEN
+         PP = 0
+         IF( N0.LT.I0 )
+     $      RETURN
+         IF( N0.EQ.I0 ) THEN
+            NN = 4*N0
+            GO TO 20
+         END IF
+         IF( N0.EQ.I0+1 ) THEN
+            NN = 4*N0
+            GO TO 40
+         END IF
+         GO TO 50
+      END IF
+*
 *
 *     Check for deflation.
 *
@@ -283,8 +298,6 @@
       GO TO 10
 *
    50 CONTINUE
-      IF( PP.EQ.2 )
-     $   PP = 0
 *
 *     Reverse the qd-array, if warranted.
 *
