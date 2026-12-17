@@ -70,6 +70,7 @@ set_target_properties(
   ${TMGLIB} PROPERTIES
   VERSION ${LAPACK_VERSION}
   SOVERSION ${LAPACK_MAJOR_VERSION}
+  ${_lapack_spdx_license}
 )
 
 target_link_libraries(${TMGLIB} PRIVATE ${LAPACK_LIBRARIES} ${BLAS_LIBRARIES})
