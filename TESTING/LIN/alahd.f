@@ -71,6 +71,7 @@
 *>                       subdiagonal of D is stored in E )
 *>             _HP:  (complex) Hermitian indefinite packed,
 *>                     with partial (Bunch-Kaufman) pivoting
+*>             _TM:  Modified triangular
 *>             _TR:  Triangular
 *>             _TP:  Triangular packed
 *>             _TB:  Triangular band
@@ -469,6 +470,46 @@
          WRITE( IOUNIT, FMT = 9957 )7
          WRITE( IOUNIT, FMT = 9955 )8
          WRITE( IOUNIT, FMT = '( '' Messages:'' )' )
+*
+      ELSE IF( LSAMEN( 2, P2, 'TM' ) ) THEN
+*
+*        TM: Modified triangular matrices
+*
+         WRITE( IOUNIT, FMT = '(/1X,A3,A)' ) PATH,
+     $      ': Modified triangular matrices'
+         WRITE( IOUNIT, FMT = '(A)' ) ' Matrix types:',
+     $      '    1. Nonsingular (also unit triangular)',
+     $      '    2. First diagonal entry zero',
+     $      '    3. Last diagonal entry zero',
+     $      '    4. Middle diagonal entry zero',
+     $      '    5. Adjacent middle diagonal entries zero',
+     $      '    6. Odd diagonal entries zero',
+     $      '    7. Even diagonal entries zero',
+     $      '    8. All diagonal entries zero',
+     $      '    9. Only middle diagonal entry nonzero',
+     $      '   10. Nonsingular, scaled by 2**(-40)'
+         WRITE( IOUNIT, FMT = '(A)' ) ' Test ratios:',
+     $      '    C = retained principal submatrix',
+     $      '    H = retained block of computed inverse',
+     $      '    X = computed solution; XACT = known solution',
+     $      '    K = order of triangular matrix',
+     $      '    norm = maximum absolute entry; EPS = precision',
+     $      '    Solves:',
+     $      '    1: norm(X-XACT)/(EPS*max(1,K)*max(1,norm(XACT)))',
+     $      '    2: reduced equation residual /',
+     $      '       (EPS*max(1,K)*max(1,norm(C)*norm(X),',
+     $      '        abs(ALPHA)*norm(B)))',
+     $      '    Inverses:',
+     $      '    1: norm(H*C-I) /',
+     $      '       (EPS*max(1,K)*max(1,norm(C)*norm(H)))',
+     $      '    2: norm(C*H-I) / same denominator',
+     $      '    Both:',
+     $      '    3: Exact zeros at excluded output indices',
+     $      '       (all solution entries zero if ALPHA=0)',
+     $      '    4: Preservation of input and unused storage',
+     $      '    5: INFO or unexpected XERBLA call',
+     $      '    Tests 3-5: 0 = pass, 1 = fail'
+         WRITE( IOUNIT, FMT = '(A)' ) ' Messages:'
 *
       ELSE IF( LSAMEN( 2, P2, 'TR' ) .OR. LSAMEN( 2, P2, 'TP' ) ) THEN
 *
