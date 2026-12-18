@@ -1,8 +1,16 @@
+#include <math.h>
+
 #include "lapacke_test.h"
 
 #define M LAPACKE_TEST_M
 #define N LAPACKE_TEST_N
 #define LD LAPACKE_TEST_LD
+
+/* A sgesvdmr3 call with singular vectors for the M-by-N A in the given
+ * layout. */
+#define LAPACKE_SGESVDMR3_CALL(layout)                                         \
+    API_SUFFIX(LAPACKE_sgesvdmr3)(layout, 'V', 'V', 'A', M, N, a, LD, 0.0f,    \
+                                  0.0f, 0, 0, &ns, s, u, LD, vt, LD, superb)
 
 /* One call with singular vectors: refill the rows-by-cols A, schedule the
  * malloc failure countdown and check the info result of a sgesvdmr3 call in
@@ -36,6 +44,28 @@ LAPACKE_TEST(sgesvdmr3)
         LAPACKE_SGESVDMR3_TEST(l, N, M, -1, "sgesvdmr3 M < N", 0);
         lapacke_test_check("sgesvdmr3 M < N singular values found",
                            lapacke_test_layout_names[l], ns, N);
+
+        /* A NaN in A is an error in argument 7: LAPACKE's NaN check rejects
+         * it, and with the check disabled SGESVDMR3 itself does, as it
+         * does an infinity. */
+        const int layout = lapacke_test_layouts[l];
+        LAPACKE_TEST_SNAN_SWEEP("sgesvdmr3 a", l, M, N, a, LD,
+                                lapacke_test_region_full, -7,
+                                lapacke_test_sfill(layout, M, N, a, LD),
+                                LAPACKE_SGESVDMR3_CALL(layout));
+
+        LAPACKE_set_nancheck(0);
+        lapacke_test_sfill(layout, M, N, a, LD);
+        a[1 + LD] = lapacke_test_snan();
+        lapacke_test_check("sgesvdmr3 NaN with nancheck off",
+                           lapacke_test_layout_names[l],
+                           LAPACKE_SGESVDMR3_CALL(layout), -7);
+        LAPACKE_set_nancheck(1);
+
+        lapacke_test_sfill(layout, M, N, a, LD);
+        a[1 + LD] = HUGE_VALF;
+        lapacke_test_check("sgesvdmr3 infinity", lapacke_test_layout_names[l],
+                           LAPACKE_SGESVDMR3_CALL(layout), -7);
     }
 
     /* Column-major: the workspace and IWORK are the only allocations. */
