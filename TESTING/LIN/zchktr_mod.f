@@ -102,7 +102,7 @@
       DATA NAMES / 'ZTRSM_MOD', 'ZTRSM_LVL2_MOD',
      $             'ZTRTRI_MOD', 'ZTRTI2_MOD' /
 *     .. executable statements ..
-      PATH = 'DTM'
+      PATH = 'ZTM'
       EPS = DLAMCH( 'Epsilon' )
       NUNIT = NOUT
       INFOT = 0
@@ -526,7 +526,7 @@
 *>
 *> \verbatim
 *> return op(A)(I,J), without reading the opposite triangle or
-*> a stored unit diagonal. for COMPLEX, T and C agree.
+*> a stored unit diagonal.
 *> \endverbatim
       SUBROUTINE ZTRMOD_ENTRY( UPLO, DIAG, TRANS, I, J, A, LD, V )
       IMPLICIT NONE
@@ -544,7 +544,11 @@
          V = (1.0D0,0.0D0)
       ELSE IF( (UPLO.EQ.'U' .AND. II.LE.JJ) .OR.
      $         (UPLO.EQ.'L' .AND. II.GE.JJ) ) THEN
-         V = A(II,JJ)
+         IF( TRANS.EQ.'C' ) THEN
+            V = CONJG(A(II,JJ))
+         ELSE
+            V = A(II,JJ)
+         END IF
       END IF
       END
 *
@@ -728,7 +732,8 @@
          END IF
       END DO
       RETURN
- 9999 FORMAT( 1X, A16, 1X, 4A1, ' M=', I4, ' N=', I4,
-     $        ' type=', I0, ' rhs=', I1, ' alpha=', F6.2,
+9999  FORMAT( 1X, A16, 1X, 4A1, ' M=', I4, ' N=', I4,
+     $        ' type=', I0, ' rhs=', I1,
+     $        ' alpha=(', F6.2, ',', F6.2, ')',
      $        ' test(', I1, ')=', G12.5 )
       END

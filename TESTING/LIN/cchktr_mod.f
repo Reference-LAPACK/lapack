@@ -102,7 +102,7 @@
       DATA NAMES / 'CTRSM_MOD', 'CTRSM_LVL2_MOD',
      $             'CTRTRI_MOD', 'CTRTI2_MOD' /
 *     .. Executable Statements ..
-      PATH = 'DTM'
+      PATH = 'CTM'
       EPS = SLAMCH( 'Epsilon' )
       NUNIT = NOUT
       INFOT = 0
@@ -530,7 +530,7 @@
 *>
 *> \verbatim
 *> Return op(A)(I,J), without reading the opposite triangle or
-*> a stored unit diagonal. For COMPLEX, T and C agree.
+*> a stored unit diagonal.
 *> \endverbatim
       SUBROUTINE CTRMOD_ENTRY( UPLO, DIAG, TRANS, I, J, A, LD, V )
       IMPLICIT NONE
@@ -548,7 +548,11 @@
          V = (1.0E0,0.0E0)
       ELSE IF( (UPLO.EQ.'U' .AND. II.LE.JJ) .OR.
      $         (UPLO.EQ.'L' .AND. II.GE.JJ) ) THEN
-         V = A(II,JJ)
+         IF( TRANS.EQ.'C' ) THEN
+            V = CONJG(A(II,JJ))
+         ELSE
+            V = A(II,JJ)
+         END IF
       END IF
       END
 *
@@ -732,7 +736,8 @@
          END IF
       END DO
       RETURN
- 9999 FORMAT( 1X, A16, 1X, 4A1, ' M=', I4, ' N=', I4,
-     $        ' type=', I0, ' rhs=', I1, ' alpha=', F6.2,
+9999  FORMAT( 1X, A16, 1X, 4A1, ' M=', I4, ' N=', I4,
+     $        ' type=', I0, ' rhs=', I1,
+     $        ' alpha=(', F6.2, ',', F6.2, ')',
      $        ' test(', I1, ')=', G12.5 )
       END

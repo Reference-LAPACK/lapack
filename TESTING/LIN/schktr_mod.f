@@ -96,10 +96,10 @@
       DATA DIAGS / 'N', 'U' /, SIDES / 'L', 'R' /,
      $     TRANSS / 'N', 'T', 'C' /, UPLOS / 'U', 'L' /
       DATA ALPHAS / 0.0E0, 1.0E0, -1.0E0, 2.0E0, -0.25E0 /
-      DATA NAMES / 'DTRSM_MOD', 'DTRSM_LVL2_MOD',
-     $             'DTRTRI_MOD', 'DTRTI2_MOD' /
+      DATA NAMES / 'STRSM_MOD', 'STRSM_LVL2_MOD',
+     $             'STRTRI_MOD', 'STRTI2_MOD' /
 *     .. Executable Statements ..
-      PATH = 'DTM'
+      PATH = 'STM'
       EPS = SLAMCH( 'Epsilon' )
       NUNIT = NOUT
       INFOT = 0
