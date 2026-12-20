@@ -372,8 +372,10 @@
          TAU = TAU + ETA
          SIGMA = SIGMA + ETA
 *
+*        Form all pole distances from the same shift. Updating them
+*        independently by ETA can retain roundoff from an earlier step.
          DO 50 J = 1, N
-            DELTA( J ) = DELTA( J ) - ETA
+            DELTA( J ) = ( D( J )-D( N ) ) - TAU
             WORK( J ) = WORK( J ) + ETA
    50    CONTINUE
 *
@@ -443,7 +445,7 @@
             SIGMA = SIGMA + ETA
 *
             DO 70 J = 1, N
-               DELTA( J ) = DELTA( J ) - ETA
+               DELTA( J ) = ( D( J )-D( N ) ) - TAU
                WORK( J ) = WORK( J ) + ETA
    70       CONTINUE
 *
@@ -767,7 +769,7 @@
 *
          DO 170 J = 1, N
             WORK( J ) = WORK( J ) + ETA
-            DELTA( J ) = DELTA( J ) - ETA
+            DELTA( J ) = ( D( J )-D( II ) ) - TAU
   170    CONTINUE
 *
 *        Evaluate PSI and the derivative DPSI
@@ -1002,7 +1004,7 @@
 *
             DO 200 J = 1, N
                WORK( J ) = WORK( J ) + ETA
-               DELTA( J ) = DELTA( J ) - ETA
+               DELTA( J ) = ( D( J )-D( II ) ) - TAU
   200       CONTINUE
 *
 *           Evaluate PSI and the derivative DPSI
