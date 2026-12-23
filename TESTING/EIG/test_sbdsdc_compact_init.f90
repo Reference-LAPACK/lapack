@@ -50,6 +50,7 @@ program test_sbdsdc_compact_init
         if (.not.ok) failures=failures+1
       end do
     end do
+    deallocate(d, e, q, work, iq, iwork, original)
     call check_lasda(failures)
     if (failures /= 0) stop 1
 contains
@@ -73,7 +74,7 @@ contains
                 d(i)=(-1.0_rk)**i*(0.5_rk+real(i,rk))
                 a(i,i)=d(i)
                 if(i<m) then
-                  e(i)=0.25_rk*i
+                  e(i)=0.25_rk*real(i,rk)
                   a(i,i+1)=e(i)
                 end if
               end do
