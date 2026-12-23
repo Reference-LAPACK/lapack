@@ -316,7 +316,11 @@
      $   RETURN
 *
       IF( N.EQ.1 ) THEN
-         W( 1 ) = REAL( AB( 1, 1 ) )
+         IF(LOWER) THEN
+            W( 1 ) = REAL( AB( 1, 1 ) )
+         ELSE
+            W( 1 ) = REAL( AB( KD+1, 1 ) )
+         END IF
          IF( WANTZ )
      $      Z( 1, 1 ) = CONE
          RETURN
