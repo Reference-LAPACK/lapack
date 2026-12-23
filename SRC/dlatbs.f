@@ -261,7 +261,8 @@
 *     ..
 *     .. Local Scalars ..
       LOGICAL            NOTRAN, NOUNIT, UPPER
-      INTEGER            I, IMAX, J, JFIRST, JINC, JLAST, JLEN, MAIND
+      INTEGER            I, IMAX, J, JFIRST, JINC, JLAST, JLEN, KSCAN,
+     $                   MAIND
       DOUBLE PRECISION   BIGNUM, GROW, REC, SMLNUM, SUMJ, TJJ, TJJS,
      $                   TMAX, TSCAL, USCAL, XBND, XJ, XMAX
 *     ..
@@ -535,6 +536,19 @@
 *
 *           Solve A * x = b
 *
+*           Outside the band, unsolved entries of X have only
+*           been scaled down. Keep their initial bound if it
+*           cannot affect BIGNUM-XMAX in the overflow tests.
+*           Otherwise retain the full scan. Scan at least one
+*           entry so that the maximum index is valid for KD=0.
+*
+            KSCAN = MAX( 1, KD )
+            XBND = XMAX
+            IF( BIGNUM-XBND.NE.BIGNUM ) THEN
+               KSCAN = N
+               XBND = ZERO
+            END IF
+*
             DO 110 J = JFIRST, JLAST, JINC
 *
 *              Compute x(j) = b(j) / A(j,j), scaling x if necessary.
@@ -634,8 +648,9 @@
                      JLEN = MIN( KD, J-1 )
                      CALL DAXPY( JLEN, -X( J )*TSCAL,
      $                           AB( KD+1-JLEN, J ), 1, X( J-JLEN ), 1 )
-                     I = IDAMAX( J-1, X, 1 )
-                     XMAX = ABS( X( I ) )
+                     JLEN = MIN( KSCAN, J-1 )
+                     I = J-JLEN-1 + IDAMAX( JLEN, X( J-JLEN ), 1 )
+                     XMAX = MAX( XBND, ABS( X( I ) ) )
                   END IF
                ELSE IF( J.LT.N ) THEN
 *
@@ -647,8 +662,9 @@
                   IF( JLEN.GT.0 )
      $               CALL DAXPY( JLEN, -X( J )*TSCAL, AB( 2, J ), 1,
      $                           X( J+1 ), 1 )
-                  I = J + IDAMAX( N-J, X( J+1 ), 1 )
-                  XMAX = ABS( X( I ) )
+                  JLEN = MIN( KSCAN, N-J )
+                  I = J + IDAMAX( JLEN, X( J+1 ), 1 )
+                  XMAX = MAX( XBND, ABS( X( I ) ) )
                END IF
   110       CONTINUE
 *
