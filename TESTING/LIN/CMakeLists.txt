@@ -312,6 +312,7 @@ if(BUILD_DOUBLE)
     DEFAULT_API ${DXLINTST}
     EXT_API ${DLINTST_NO_XBLAS})
   add_lin_executable(xlintstrfd SOURCES ${DLINTSTRFP})
+  add_lin_executable(xdlatbs_scaling TEST SOURCES test_dlatbs_scaling.f90)
 endif()
 
 if(BUILD_SINGLE AND BUILD_DOUBLE)
