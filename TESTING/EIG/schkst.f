@@ -654,18 +654,22 @@
      $                   NERRS, NMATS, NMAX, NSPLIT, NTEST, NTESTT,
      $                   SMLSAV
       REAL               RNAN, RONE
+      REAL               POLES( 4 ), UPDATE( 4 ), DIST( 4 )
+      LOGICAL            POLESOK
       REAL               ABSTOL, ANINV, ANORM, COND, OVFL, RTOVFL,
      $                   RTUNFL, RZERO, TEMP1, TEMP2, TEMP3, TEMP4,
      $                   ULP, ULPINV, UNFL, VL, VU
 *     ..
-      CHARACTER          OPT
+      CHARACTER          COMPZ, OPT
       CHARACTER*9        RNAME
-      INTEGER            JNAN, JROUT
+      INTEGER            JCOMPZ, JNAN, JROUT, NSMLSZ
 *     .. Local Arrays ..
       INTEGER            IDUMMA( 1 ), IOLDSD( 4 ), ISEED2( 4 ),
      $                   KMAGN( MAXTYP ), KMODE( MAXTYP ),
      $                   KTYPE( MAXTYP ), SMLSZS( 3 )
       REAL               DUMMA( 1 ), RESEDS( 6 )
+      REAL, ALLOCATABLE :: DREG( : ), EREG( : )
+      REAL, ALLOCATABLE :: ZREG( :, : )
 *     ..
 *     .. External Functions ..
       LOGICAL            SISNAN
@@ -674,6 +678,7 @@
       EXTERNAL           SISNAN, ILAENV, SLAMCH, SLARND, SSXT1
 *     ..
 *     .. External Subroutines ..
+      EXTERNAL           SLAED4
       EXTERNAL           SCHKSTEDS, SCOPY, SLACPY, SLASET, SLASUM,
      $                   SLATMR, SLATMS,
      $                   SOPGTR, SORGTR, SPTEQR, SSPT21, SSPTRD, SSTEBZ,
@@ -2147,6 +2152,55 @@
   380    CONTINUE
       END IF
 *
+*     SSTEDC must report a NaN in the matrix through INFO.  A NaN
+*     off-diagonal entry used to split the matrix and was dropped, and
+*     a NaN diagonal entry was isolated as a 1 by 1 block, both with
+*     INFO = 0, whenever the block left over was large enough for the
+*     divide and conquer recursion, which the sizes in the input file
+*     do not reach.  Use local arrays because LDU is a row stride,
+*     not the capacity of the caller's eigenvalue arrays or Z columns.
+*
+      NSMLSZ = ILAENV( 9, 'SSTEDC', ' ', 0, 0, 0, 0 )
+      IF( ILAENV( 10, 'SSTEDC', 'V', 1, 0, 0, 0 ).EQ.1 .AND.
+     $    ILAENV( 11, 'SSTEDC', 'V', 1, 0, 0, 0 ).EQ.1 ) THEN
+         N = MAX( 2, NSMLSZ+1 )
+         ALLOCATE( DREG( N ), EREG( N ), ZREG( N, N ) )
+         RONE = ONE
+         RNAN = SQRT( -RONE )
+         CALL SSTEDC( 'V', N, DREG, EREG, ZREG, N, WORK, -1, IWORK, -1,
+     $                IINFO )
+         IF( IINFO.EQ.0 .AND. INT( WORK( 1 ) ).LE.LWORK .AND.
+     $       IWORK( 1 ).LE.LIWORK ) THEN
+            DO 360 JNAN = 1, 2
+               DO 350 JCOMPZ = 1, 2
+                  IF( JCOMPZ.EQ.1 ) THEN
+                     COMPZ = 'I'
+                  ELSE
+                     COMPZ = 'V'
+                  END IF
+                  DO 340 J = 1, N
+                     DREG( J ) = REAL( J )
+                     EREG( J ) = ONE / REAL( J+1 )
+  340             CONTINUE
+                  IF( JNAN.EQ.1 ) THEN
+                     EREG( N / 2 ) = RNAN
+                  ELSE
+                     DREG( N ) = RNAN
+                  END IF
+                  CALL SLASET( 'Full', N, N, ZERO, ONE, ZREG, N )
+                  CALL SSTEDC( COMPZ, N, DREG, EREG, ZREG, N,
+     $                         WORK, LWORK, IWORK, LIWORK, IINFO )
+                  IF( IINFO.EQ.0 ) THEN
+                     WRITE( NOUNIT, FMT = 9985 )COMPZ, JNAN
+                     NERRS = NERRS + 1
+                  END IF
+                  NTESTT = NTESTT + 1
+  350          CONTINUE
+  360       CONTINUE
+         END IF
+         DEALLOCATE( DREG, EREG, ZREG )
+      END IF
+*
 *     Summary
 *
 *
@@ -2194,11 +2248,34 @@
   330    CONTINUE
       END IF
 *
+*     Four-pole secular problem with a root close to a cluster of
+*     three poles. The distances returned by SLAED4 must preserve
+*     the spacing of these poles even after a large secular step.
+      POLES = (/ ZERO, TWO**(-36), TWO**(-36) + TWO**(-56), ONE /)
+      UPDATE = (/ TWO**(-16), TWO**(-28), TWO**(-29), ONE /)
+      UPDATE = UPDATE / SQRT( SUM( UPDATE**2 ) )
+      CALL SLAED4( 4, 3, POLES, UPDATE, DIST, HALF*HALF, TEMP1,
+     $             IINFO )
+      POLESOK = IINFO.EQ.0
+      IF( POLESOK ) THEN
+         POLESOK = ALL( ABS( ( DIST(1:2)-DIST(3) ) -
+     $                       ( POLES(1:2)-POLES(3) ) ).LE.
+     $             THRESH*ULP*MAX( ABS(DIST(1:2)), ABS(DIST(3)) ) )
+      END IF
+      IF( .NOT.POLESOK ) THEN
+         WRITE( NOUNIT, '(A,I6)' ) ' SLAED4: inconsistent pole' //
+     $                            ' distances, INFO=', IINFO
+         NERRS = NERRS + 1
+      END IF
+      NTESTT = NTESTT + 1
+*
       CALL SLASUM( 'SST', NOUNIT, NERRS, NTESTT )
       RETURN
 *
  9986 FORMAT( ' SCHKST: SSTEMR( ', A1, ', A ) on a matrix with a',
      $      ' NaN returned INFO=', I6 )
+ 9985 FORMAT( ' SCHKST: SSTEDC( ', A1, ' ) returned INFO=0 for a',
+     $      ' matrix with a NaN, case ', I1 )
  9983 FORMAT( ' SCHKST: ', A9, ' returned a finite eigenvalue for a',
      $      ' 2 by 2 matrix with a NaN at D(', I1, ')' )
  9999 FORMAT( ' SCHKST: ', A, ' returned INFO=', I6, '.', / 9X, 'N=',
