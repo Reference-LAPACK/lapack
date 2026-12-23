@@ -762,14 +762,15 @@
                CALL ZGEHRD( N, IQ, IQ, T1, LDA, WORK, WORK( N+1 ), -1,
      $                      IINFO )
                IF( IINFO.NE.0 ) GO TO 105
-               IF( WORK( N+1 ).NE.N ) GO TO 240
+               IF( WORK( N+1 ).NE.DBLE( N ) ) GO TO 240
                WORK( 2*N+1 ) = GUARD
                WORK( 2*N+2 ) = GUARD
                WORK( N+1 ) = GUARD
                CALL ZGEHRD( N, IQ, IQ, T1, LDA, WORK, WORK( N+1 ), N,
      $                      IINFO )
                IF( IINFO.NE.0 ) GO TO 105
-               IF( WORK( N+1 ).NE.N .OR. WORK( 2*N+1 ).NE.GUARD .OR.
+               IF( WORK( N+1 ).NE.DBLE( N ) .OR.
+     $             WORK( 2*N+1 ).NE.GUARD .OR.
      $             WORK( 2*N+2 ).NE.GUARD ) GO TO 240
             END IF
 *
