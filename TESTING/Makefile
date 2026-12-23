@@ -62,6 +62,7 @@ SEIGTST= snep.out \
          sgqr.out \
          sgsv.out \
          scsd.out \
+         scsd1.out \
          slse.out
 
 SDMDEIGTST= sdmd.out
@@ -85,6 +86,7 @@ CEIGTST= cnep.out \
          cgqr.out \
          cgsv.out \
          ccsd.out \
+         ccsd1.out \
          clse.out
 
 CDMDEIGTST= cdmd.out
@@ -111,6 +113,7 @@ DEIGTST= dnep.out \
          dgqr.out \
          dgsv.out \
          dcsd.out \
+         dcsd1.out \
          dlse.out
 
 DDMDEIGTST= ddmd.out
@@ -134,6 +137,7 @@ ZEIGTST= znep.out \
          zgqr.out \
          zgsv.out \
          zcsd.out \
+         zcsd1.out \
          zlse.out
 
 ZDMDEIGTST= zdmd.out
@@ -226,6 +230,10 @@ ctest_rfp.out: ctest_rfp.in LIN/xlintstrfc
 ztest_rfp.out: ztest_rfp.in LIN/xlintstrfz
 	@echo Testing COMPLEX16 LAPACK RFP prototype linear equation routines
 	./LIN/xlintstrfz < ztest_rfp.in > $@ 2>&1
+
+%csd1.out: csd1.in EIG/xeigtst%
+	@echo CSD: Testing scalar CS decomposition
+	./EIG/xeigtst$* < $< > $@ 2>&1
 #
 #
 # ======== SINGLE EIG TESTS ===========================
