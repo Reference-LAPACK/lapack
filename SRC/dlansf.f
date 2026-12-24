@@ -965,6 +965,8 @@
             END IF
          END IF
          VALUE = SCALE*SQRT( S )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       DLANSF = VALUE

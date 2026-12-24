@@ -304,6 +304,7 @@ if(BUILD_SINGLE)
     DEFAULT_API ${SXLINTST}
     EXT_API ${SLINTST_NO_XBLAS})
   add_lin_executable(xlintstrfs SOURCES ${SLINTSTRFP})
+  add_lin_executable(xslan_invalid_norm TEST SOURCES test_slan_invalid_norm.f90)
 endif()
 
 if(BUILD_DOUBLE)
@@ -313,6 +314,7 @@ if(BUILD_DOUBLE)
     EXT_API ${DLINTST_NO_XBLAS})
   add_lin_executable(xlintstrfd SOURCES ${DLINTSTRFP})
   add_lin_executable(xdlatbs_scaling TEST SOURCES test_dlatbs_scaling.f90)
+  add_lin_executable(xdlan_invalid_norm TEST SOURCES test_dlan_invalid_norm.f90)
 endif()
 
 if(BUILD_SINGLE AND BUILD_DOUBLE)
@@ -327,6 +329,7 @@ if(BUILD_COMPLEX)
   add_lin_executable(xlintstrfc SOURCES ${CLINTSTRFP})
   add_lin_executable(xrq_helpers_c TEST
     SOURCES ctest_rq_helpers.f90 cgerqs.f cget02.f xerbla.f)
+  add_lin_executable(xclan_invalid_norm TEST SOURCES test_clan_invalid_norm.f90)
 endif()
 
 if(BUILD_COMPLEX16)
@@ -337,6 +340,7 @@ if(BUILD_COMPLEX16)
   add_lin_executable(xlintstrfz SOURCES ${ZLINTSTRFP})
   add_lin_executable(xrq_helpers_z TEST
     SOURCES ztest_rq_helpers.f90 zgerqs.f zget02.f xerbla.f)
+  add_lin_executable(xzlan_invalid_norm TEST SOURCES test_zlan_invalid_norm.f90)
 endif()
 
 if(BUILD_COMPLEX AND BUILD_COMPLEX16)

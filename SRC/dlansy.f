@@ -229,6 +229,8 @@
          SUM = 2*SUM
          CALL DLASSQ( N, A, LDA+1, SCALE, SUM )
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       DLANSY = VALUE
