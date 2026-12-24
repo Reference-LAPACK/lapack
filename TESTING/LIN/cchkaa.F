@@ -169,13 +169,14 @@
       EXTERNAL           LSAME, LSAMEN, SECOND, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           ALAREQ, CCHKCXX, 
+      EXTERNAL           ALAREQ, CCHKCXX,
      $                   CCHKEQ, CCHKGB, CCHKGE, CCHKGT, CCHKHE,
      $                   CCHKHE_ROOK, CCHKHE_RK, CCHKHE_AA, CCHKHP,
      $                   CCHKLQ, CCHKUNHR_COL, CCHKPB, CCHKPO, CCHKPS,
      $                   CCHKPP, CCHKPT, CCHKQ3, CCHKQP3RK, CCHKQL,
      $                   CCHKQR, CCHKRQ, CCHKSP, CCHKSY, CCHKSY_ROOK,
      $                   CCHKSY_RK, CCHKSY_AA, CCHKTB, CCHKTP, CCHKTR,
+     $                   CCHKTR_MOD,
      $                   CCHKTZ, CDRVGB, CDRVGE, CDRVGT, CDRVHE,
      $                   CDRVHE_ROOK, CDRVHE_RK, CDRVHE_AA, CDRVHP,
      $                   CDRVLS, CDRVPB, CDRVPO, CDRVPP, CDRVPT, CDRVSP,
@@ -988,6 +989,19 @@
      $                   NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
+         END IF
+*
+            ELSE IF( LSAMEN( 2, C2, 'TM' ) ) THEN
+*
+*        TM: modified triangular systems
+*
+         NTYPES = 10
+         CALL ALAREQ( PATH, NMATS, DOTYPE, NTYPES, NIN, NOUT )
+         IF( TSTCHK ) THEN
+            CALL CCHKTR_MOD( DOTYPE, NM, MVAL, NN, NVAL, THRESH,
+     $                       TSTERR, NOUT )
+         ELSE
+            WRITE( NOUT, FMT = 9989 ) PATH
          END IF
 *
       ELSE IF( LSAMEN( 2, C2, 'TR' ) ) THEN
