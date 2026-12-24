@@ -1,13 +1,13 @@
-# Dedicated tests for the high-level-only behavior the Fortran test suite
-# cannot exercise: NaN checks actually detecting NaNs, and workspace /
-# transposition allocation failures (via malloc failure injection).
+# Dedicated tests for LAPACKE behavior the Fortran test suite cannot
+# exercise: NaN checks, workspace / transposition allocation failures,
+# workspace queries, and matrix layout conversions.
 #
 # One test file per routine and precision in <x><name>.c, each defining one
 # function via LAPACKE_TEST(<x><name>). There is one runner per precision,
 # whose test table is generated from the list below; to add a test, add the
 # file for every precision and list its routine name here.
 set(LAPACKE_HIGH_LEVEL_ROUTINES
-  gejsv gels gemqrt geqrf gesvdmr3 getrf getri getrs lange matgen potrf
+  gejsv gels gemqrt geqrf gesvdmr3 gesvdq getrf getri getrs lange matgen potrf
   potrs pteqr sbevx_2stage sytri2x tgevc tgsna trevc trsna)
 
 set(LAPACKE_HIGH_LEVEL_COMMON_SOURCES
