@@ -836,7 +836,7 @@
 *
             IF( WANTZ ) THEN
                J = IHI - NBLST + 1
-               IF ( INITQ ) THEN
+               IF ( INITZ ) THEN
                   TOPQ = MAX( 2, J - JCOL + 1 )
                   NH  = IHI - TOPQ + 1
                ELSE
@@ -851,7 +851,7 @@
                PPWO = NBLST*NBLST + 1
                J0 = J - NNB
                DO J = J0, JCOL+1, -NNB
-                     IF ( INITQ ) THEN
+                     IF ( INITZ ) THEN
                      TOPQ = MAX( 2, J - JCOL + 1 )
                      NH  = IHI - TOPQ + 1
                   END IF
