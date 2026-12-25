@@ -200,6 +200,8 @@
             CALL CLASSQ( M, A( 1, J ), 1, SCALE, SUM )
    90    CONTINUE
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       CLANGE = VALUE

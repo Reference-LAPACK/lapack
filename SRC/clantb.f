@@ -357,6 +357,8 @@
             END IF
          END IF
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       CLANTB = VALUE
