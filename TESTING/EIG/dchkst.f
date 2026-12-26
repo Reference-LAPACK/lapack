@@ -668,6 +668,7 @@
      $                   KMAGN( MAXTYP ), KMODE( MAXTYP ),
      $                   KTYPE( MAXTYP ), SMLSZS( 3 )
       DOUBLE PRECISION   DUMMA( 1 ), RESEDS( 6 )
+      INTEGER, ALLOCATABLE :: IREG( : )
       DOUBLE PRECISION, ALLOCATABLE :: DREG( : ), EREG( : )
       DOUBLE PRECISION, ALLOCATABLE :: ZREG( :, : )
 *     ..
@@ -2248,6 +2249,54 @@
   330    CONTINUE
       END IF
 *
+*     DSTEMR must not read past the end of IWORK when (VL,VU] contains
+*     no eigenvalue.  The loop that refines the eigenvalues when TRYRAC
+*     is .TRUE. took its trip count from IBLOCK( M ), which for M = 0
+*     is the last entry of ISPLIT.  DLARRE does not set that entry
+*     unless the matrix splits into N blocks, so the loop ran up to
+*     whatever IWORK held on entry.  IWORK is allocated here with the
+*     minimum LIWORK and filled with LIWORK+1: the read past its end
+*     does not change the results, but is reported by valgrind and
+*     AddressSanitizer.  The loop is only reached if TRYRAC is still
+*     .TRUE. on return.
+*
+      IF( NMAX.GE.3 .AND. LWORK.GE.54 .AND. LIWORK.GE.6 .AND.
+     $    ILAENV( 10, 'DSTEMR', 'VV', 1, 0, 0, 0 ).EQ.1 .AND.
+     $    ILAENV( 11, 'DSTEMR', 'VV', 1, 0, 0, 0 ).EQ.1 ) THEN
+         N = 3
+         DO 450 JOBNUM = 1, 2
+            IF( JOBNUM.EQ.1 ) THEN
+               JOBZ = 'V'
+               ITEMP = 10*N
+            ELSE
+               JOBZ = 'N'
+               ITEMP = 8*N
+            END IF
+            ALLOCATE( IREG( ITEMP ) )
+            DO 430 J = 1, ITEMP
+               IREG( J ) = ITEMP + 1
+  430       CONTINUE
+            DO 440 J = 1, N
+               SD( J ) = TEN
+               SE( J ) = ONE
+  440       CONTINUE
+            VL = HUN
+            VU = TWO*HUN
+            IL = 0
+            IU = 0
+            TRYRAC = .TRUE.
+            CALL DSTEMR( JOBZ, 'V', N, SD, SE, VL, VU, IL, IU, M,
+     $                   WR, Z, LDU, N, IWORK( 1 ), TRYRAC, WORK,
+     $                   LWORK, IREG, ITEMP, IINFO )
+            IF( IINFO.NE.0 .OR. M.NE.0 .OR. .NOT.TRYRAC ) THEN
+               WRITE( NOUNIT, FMT = 9984 )JOBZ, IINFO, M, TRYRAC
+               NERRS = NERRS + 1
+            END IF
+            NTESTT = NTESTT + 1
+            DEALLOCATE( IREG )
+  450    CONTINUE
+      END IF
+*
 *     Four-pole secular problem with a root close to a cluster of
 *     three poles. The distances returned by DLAED4 must preserve
 *     the spacing of these poles even after a large secular step.
@@ -2276,6 +2325,8 @@
      $      ' NaN returned INFO=', I6 )
  9985 FORMAT( ' DCHKST: DSTEDC( ', A1, ' ) returned INFO=0 for a',
      $      ' matrix with a NaN, case ', I1 )
+ 9984 FORMAT( ' DCHKST: DSTEMR( ', A1, ', V ) on an empty interval',
+     $      ' returned INFO=', I6, ', M=', I6, ', TRYRAC=', L1 )
  9983 FORMAT( ' DCHKST: ', A9, ' returned a finite eigenvalue for a',
      $      ' 2 by 2 matrix with a NaN at D(', I1, ')' )
  9999 FORMAT( ' DCHKST: ', A, ' returned INFO=', I6, '.', / 9X, 'N=',

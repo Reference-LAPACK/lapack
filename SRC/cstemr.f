@@ -724,7 +724,7 @@
          END IF
 *
 
-         IF ( TRYRAC ) THEN
+         IF( TRYRAC .AND. M.GT.0 ) THEN
 *           Refine computed eigenvalues so that they are relatively accurate
 *           with respect to the original matrix T.
             IBEGIN = 1
