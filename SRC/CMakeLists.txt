@@ -590,6 +590,7 @@ set_target_properties(
   ${LAPACKLIB} PROPERTIES
   VERSION ${LAPACK_VERSION}
   SOVERSION ${LAPACK_MAJOR_VERSION}
+  ${_lapack_spdx_license}
   )
 
 if(TEST_FORTRAN_COMPILER)

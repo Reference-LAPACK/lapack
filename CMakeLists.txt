@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.18)
 
-project(LAPACK C)
+set(_lapack_license "BSD-3-Clause")
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.3)
+  set(_lapack_spdx_license SPDX_LICENSE "${_lapack_license}")
+endif()
+
+project(LAPACK LANGUAGES C ${_lapack_spdx_license})
 
 set(LAPACK_MAJOR_VERSION 3)
 set(LAPACK_MINOR_VERSION 12)
@@ -185,6 +190,10 @@ macro(lapack_install_library lib)
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}${LAPACK_BINARY_PATH_SUFFIX}" COMPONENT RuntimeLibraries
   )
 endmacro()
+
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5)
+  install(SBOM LAPACK EXPORTS ${LAPACK_INSTALL_EXPORT_NAME})
+endif()
 
 set(PKG_CONFIG_DIR ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
 
