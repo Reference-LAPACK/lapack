@@ -338,6 +338,12 @@
      $                   LDU,
      $                   U, LDU, WORK, INFO )
          ELSE
+*           SLASDQ updates its input vector matrices.  U and VT are
+*           output arrays of SLASDA, so initialize the singular vectors.
+            IF( N.GT.0 ) THEN
+               CALL SLASET( 'A', N, N, ZERO, ONE, U, LDU )
+               CALL SLASET( 'A', M, M, ZERO, ONE, VT, LDU )
+            END IF
             CALL SLASDQ( 'U', SQRE, N, M, N, 0, D, E, VT, LDU, U,
      $                   LDU,
      $                   U, LDU, WORK, INFO )
