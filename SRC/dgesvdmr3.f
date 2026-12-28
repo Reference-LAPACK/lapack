@@ -592,14 +592,14 @@
 *
                CALL DORMBR( 'Q', 'L', 'N', N, NS, N, WORK( IQRF ), N,
      $                      WORK( ITAUQ ), U, LDU, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
 *
 *              Call DORMQR to compute Q*(QB*UB).
 *              (Workspace in WORK( ITEMP ): need N, prefer N*NB)
 *
                CALL DORMQR( 'L', 'N', M, NS, N, A, LDA,
      $                      WORK( ITAU ), U, LDU, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
 *
 *           If needed, compute right singular vectors.
@@ -616,7 +616,7 @@
 *
                CALL DORMBR( 'P', 'R', 'T', NS, N, N, WORK( IQRF ), N,
      $                      WORK( ITAUP ), VT, LDVT, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
          ELSE
 *
@@ -746,7 +746,7 @@
 *
                CALL DORMBR( 'Q', 'L', 'N', M, NS, M, WORK( ILQF ), M,
      $                      WORK( ITAUQ ), U, LDU, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
 *
 *           If needed, compute right singular vectors.
@@ -765,14 +765,14 @@
 *
                CALL DORMBR( 'P', 'R', 'T', NS, M, M, WORK( ILQF ), M,
      $                      WORK( ITAUP ), VT, LDVT, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
 *
 *              Call DORMLQ to compute ((VB**T)*(PB**T))*Q.
 *              (Workspace in WORK( ITEMP ): need M, prefer M*NB)
 *
                CALL DORMLQ( 'R', 'N', NS, N, M, A, LDA,
      $                      WORK( ITAU ), VT, LDVT, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
          ELSE
 *
@@ -818,7 +818,7 @@
 *
                CALL DORMBR( 'Q', 'L', 'N', M, NS, N, A, LDA,
      $                      WORK( ITAUQ ), U, LDU, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
 *
 *           If needed, compute right singular vectors.
@@ -837,7 +837,7 @@
 *
                CALL DORMBR( 'P', 'R', 'T', NS, N, M, A, LDA,
      $                      WORK( ITAUP ), VT, LDVT, WORK( ITEMP ),
-     $                      LWORK-ITEMP+1, INFO )
+     $                      LWORK-ITEMP+1, IERR )
             END IF
          END IF
       END IF
@@ -847,10 +847,10 @@
       IF( ISCL.EQ.1 .AND. NS.GT.0 ) THEN
         IF( ANRM.GT.BIGNUM ) THEN
             CALL DLASCL( 'G', 0, 0, BIGNUM, ANRM, NS, 1,
-     $                   S, MINMN, INFO )
+     $                   S, MINMN, IERR )
         ELSE IF( ANRM.LT.SMLNUM ) THEN
             CALL DLASCL( 'G', 0, 0, SMLNUM, ANRM, NS, 1,
-     $                   S, MINMN, INFO )
+     $                   S, MINMN, IERR )
         ENDIF
       END IF
 *
