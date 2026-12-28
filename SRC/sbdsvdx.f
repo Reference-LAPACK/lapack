@@ -254,8 +254,8 @@
       LOGICAL            ALLSV, INDSV, LOWER, SPLIT, SVEQ0, VALSV, WANTZ
       INTEGER            I, ICOLZ, IDBEG, IDEND, IDTGK, IDPTR, IEPTR,
      $                   IETGK, IIFAIL, IIWORK, ILTGK, IROWU, IROWV,
-     $                   IROWZ, ISBEG, ISPLT, ITEMP, IUTGK, J, K,
-     $                   NTGK, NRU, NRV, NSL
+     $                   IROWZ, ISBEG, ISPLT, ISTGK, ITEMP, IUTGK,
+     $                   J, K, NTGK, NRU, NRV, NSL
       REAL               ABSTOL, EPS, EMIN, MU, NRMU, NRMV, ORTOL, SMAX,
      $                   SMIN, SQRT2, THRESH, TOL, ULP,
      $                   VLTGK, VUTGK, ZJTJI
@@ -381,11 +381,15 @@
       END DO
       IF( ABS( D( N ) ).LE.THRESH ) D( N ) = ZERO
 *
-*     Pointers for arrays used by SSTEVX.
+*     Pointers for arrays used by SSTEVX. It may store as many
+*     eigenvalues as the order of the TGK matrix, more than fit in S.
+*     With JOBZ = 'N' it only needs WORK( 4*N*2 ), so they are returned
+*     in the rest of WORK.
 *
       IDTGK = 1
       IETGK = IDTGK + N*2
       ITEMP = IETGK + N*2
+      ISTGK = ITEMP + N*8
       IIFAIL = 1
       IIWORK = IIFAIL + N*2
 *
@@ -420,9 +424,9 @@
          CALL SCOPY( N, D, 1, WORK( IETGK ), 2 )
          CALL SCOPY( N-1, E, 1, WORK( IETGK+1 ), 2 )
          CALL SSTEVX( 'N', 'V', N*2, WORK( IDTGK ), WORK( IETGK ),
-     $                VLTGK, VUTGK, ILTGK, ILTGK, ABSTOL, NS, S,
-     $                Z, LDZ, WORK( ITEMP ), IWORK( IIWORK ),
-     $                IWORK( IIFAIL ), INFO )
+     $                VLTGK, VUTGK, ILTGK, ILTGK, ABSTOL, NS,
+     $                WORK( ISTGK ), Z, LDZ, WORK( ITEMP ),
+     $                IWORK( IIWORK ), IWORK( IIFAIL ), INFO )
          IF( NS.EQ.0 ) THEN
             RETURN
          ELSE
@@ -447,18 +451,18 @@
          CALL SCOPY( N, D, 1, WORK( IETGK ), 2 )
          CALL SCOPY( N-1, E, 1, WORK( IETGK+1 ), 2 )
          CALL SSTEVX( 'N', 'I', N*2, WORK( IDTGK ), WORK( IETGK ),
-     $                VLTGK, VLTGK, ILTGK, ILTGK, ABSTOL, NS, S,
-     $                Z, LDZ, WORK( ITEMP ), IWORK( IIWORK ),
-     $                IWORK( IIFAIL ), INFO )
-         VLTGK = S( 1 ) - FUDGE*SMAX*ULP*REAL( N )
+     $                VLTGK, VLTGK, ILTGK, ILTGK, ABSTOL, NS,
+     $                WORK( ISTGK ), Z, LDZ, WORK( ITEMP ),
+     $                IWORK( IIWORK ), IWORK( IIFAIL ), INFO )
+         VLTGK = WORK( ISTGK ) - FUDGE*SMAX*ULP*REAL( N )
          WORK( IDTGK:IDTGK+2*N-1 ) = ZERO
          CALL SCOPY( N, D, 1, WORK( IETGK ), 2 )
          CALL SCOPY( N-1, E, 1, WORK( IETGK+1 ), 2 )
          CALL SSTEVX( 'N', 'I', N*2, WORK( IDTGK ), WORK( IETGK ),
-     $                VUTGK, VUTGK, IUTGK, IUTGK, ABSTOL, NS, S,
-     $                Z, LDZ, WORK( ITEMP ), IWORK( IIWORK ),
-     $                IWORK( IIFAIL ), INFO )
-         VUTGK = S( 1 ) + FUDGE*SMAX*ULP*REAL( N )
+     $                VUTGK, VUTGK, IUTGK, IUTGK, ABSTOL, NS,
+     $                WORK( ISTGK ), Z, LDZ, WORK( ITEMP ),
+     $                IWORK( IIWORK ), IWORK( IIFAIL ), INFO )
+         VUTGK = WORK( ISTGK ) + FUDGE*SMAX*ULP*REAL( N )
          VUTGK = MIN( VUTGK, ZERO )
 *
 *        If VLTGK=VUTGK, SSTEVX returns an error message,
@@ -594,20 +598,30 @@
 *                 WORK( ITEMP: ): 2*5*NTGK
 *                 IWORK( 1: ): 2*6*NTGK
 *
-                  CALL SSTEVX( JOBZ, RNGVX, NTGK,
-     $                         WORK( IDTGK+ISPLT-1 ),
-     $                         WORK( IETGK+ISPLT-1 ), VLTGK, VUTGK,
-     $                         ILTGK, IUTGK, ABSTOL, NSL, S( ISBEG ),
-     $                         Z( IROWZ,ICOLZ ), LDZ, WORK( ITEMP ),
-     $                         IWORK( IIWORK ), IWORK( IIFAIL ),
-     $                         INFO )
+                  IF( WANTZ ) THEN
+                     CALL SSTEVX( 'V', RNGVX, NTGK,
+     $                            WORK( IDTGK+ISPLT-1 ),
+     $                            WORK( IETGK+ISPLT-1 ), VLTGK, VUTGK,
+     $                            ILTGK, IUTGK, ABSTOL, NSL, S( ISBEG ),
+     $                            Z( IROWZ,ICOLZ ), LDZ, WORK( ITEMP ),
+     $                            IWORK( IIWORK ), IWORK( IIFAIL ),
+     $                            INFO )
+                  ELSE
+                     CALL SSTEVX( 'N', RNGVX, NTGK,
+     $                            WORK( IDTGK+ISPLT-1 ),
+     $                            WORK( IETGK+ISPLT-1 ), VLTGK, VUTGK,
+     $                            ILTGK, IUTGK, ABSTOL, NSL,
+     $                            WORK( ISTGK ), Z, LDZ, WORK( ITEMP ),
+     $                            IWORK( IIWORK ), IWORK( IIFAIL ),
+     $                            INFO )
+                  END IF
                   IF( INFO.NE.0 ) THEN
 *                    Exit with the error code from SSTEVX.
                      RETURN
                   END IF
-                  EMIN = ABS( MAXVAL( S( ISBEG:ISBEG+NSL-1 ) ) )
 *
                   IF( NSL.GT.0 .AND. WANTZ ) THEN
+                     EMIN = ABS( MAXVAL( S( ISBEG:ISBEG+NSL-1 ) ) )
 *
 *                    Normalize u=Z([2,4,...],:) and v=Z([1,3,...],:),
 *                    changing the sign of v as discussed in the leading
@@ -706,6 +720,8 @@
                   END IF !** WANTZ **!
 *
                   NSL = MIN( NSL, NRU )
+                  IF( .NOT.WANTZ ) CALL SCOPY( NSL, WORK( ISTGK ), 1,
+     $                S( ISBEG ), 1 )
                   SVEQ0 = .FALSE.
 *
 *                 Absolute values of the eigenvalues of TGK.
