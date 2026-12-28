@@ -146,7 +146,7 @@ contains
   subroutine check_s_length(failures)
     integer, intent(inout) :: failures
     integer, parameter :: n = 4
-    real(dp) :: d(n), e(n), z(2*n,n+1), a(n,n), u(n,n), vt(n,n)
+    real(dp) :: d(n), e(n), z(2*n,n+1), a(n,n), u(n+1,n), vt(n,n)
     real(dp) :: s(3*n), w(lwork), tol
     integer :: iw(12*n), irange, ijob, iroutine, last, ns, info
     character :: job, range
@@ -170,7 +170,7 @@ contains
             a = 0.0_dp
             a(2,2) = 2.0_dp
             call dgesvdx(job,job,range,n,n,a,n,0.0_dp,3.0_dp,1,n,ns, &
-                         s,u,n,vt,n,w,lwork,iw,info)
+                         s,u,n+1,vt,n,w,lwork,iw,info)
           end if
           last = n
           if (job == 'V') last = n + 1

@@ -102,7 +102,7 @@ contains
   subroutine check_s_length(failures)
     integer, intent(inout) :: failures
     integer, parameter :: n = 4
-    complex(dp) :: a(n,n), u(n,n), vt(n,n), w(lwork)
+    complex(dp) :: a(n,n), u(n+1,n), vt(n,n), w(lwork)
     real(dp) :: s(3*n), rw(lwork), tol
     integer :: iw(12*n), irange, ijob, last, ns, info
     character :: job, range
@@ -116,7 +116,7 @@ contains
         a(2,2) = 2.0_dp
         s = -1.0_dp
         call zgesvdx(job,job,range,n,n,a,n,0.0_dp,3.0_dp,1,n,ns,s, &
-                     u,n,vt,n,w,lwork,rw,iw,info)
+                     u,n+1,vt,n,w,lwork,rw,iw,info)
         last = n
         if (job == 'V') last = n + 1
         if (info /= 0 .or. ns /= n .or. .not.(abs(s(1)-2.0_dp) <= tol) .or. &
