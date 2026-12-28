@@ -100,11 +100,37 @@ program test_ssvd_range_boundaries
     end do
   end do
 
+  call check_rows_below_2n(failures)
+
   call check_singleton_vectors(failures)
   print '(a,i0)', 'SSVD range boundary failures = ', failures
   if (failures /= 0) stop 1
 
 contains
+
+  ! With a zero inside D, the last diagonal block has one row more in U
+  ! than in V.  SBDSVDX must not change the rows of Z below 2*N.  The
+  ! sentinels decrease quickly, so that a multiple of one column added
+  ! to a later one shows even if the factor is tiny.
+  subroutine check_rows_below_2n(failures)
+    integer, intent(inout) :: failures
+    integer, parameter :: n = 4
+    real(sp) :: d(n), e(n), s(2*n), z(2*n+1,n+1), sentinel(n+1), w(14*n)
+    integer :: iw(12*n), j, ns, info
+
+    d = [1.0_sp, 0.0_sp, 1.0_sp, 1.0e-6_sp]
+    e = [1.0e-5_sp, 1.0e-6_sp, 1.0e-4_sp, 0.0_sp]
+    sentinel = [(10.0_sp**(5*(n-j)), j = 1, n+1)]
+    z = 0.0_sp
+    z(2*n+1,:) = sentinel
+    call sbdsvdx('U','V','A',n,d,e,0.0_sp,0.0_sp,0,0,ns,s,z,2*n+1, &
+                 w,iw,info)
+    if (info /= 0 .or. ns /= n .or. any(z(2*n+1,1:n) /= sentinel(1:n))) then
+      print *, 'SBDSVDX INFO=', info, ' NS=', ns, &
+               ' changed below row 2*N: ', z(2*n+1,1:n) /= sentinel(1:n)
+      failures = failures + 1
+    end if
+  end subroutine
 
   subroutine check_singleton_vectors(failures)
     integer, intent(inout) :: failures

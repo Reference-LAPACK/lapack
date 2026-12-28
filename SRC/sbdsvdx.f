@@ -678,7 +678,7 @@
                               ZJTJI = -SDOT( NRV, Z( IROWV,
      $                                       ICOLZ+J ),
      $                                       2, Z( IROWV, ICOLZ+I ), 2 )
-                              CALL SAXPY( NRU, ZJTJI,
+                              CALL SAXPY( NRV, ZJTJI,
      $                                    Z( IROWV, ICOLZ+J ), 2,
      $                                    Z( IROWV, ICOLZ+I ), 2 )
                            END DO
