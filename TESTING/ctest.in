@@ -35,6 +35,7 @@ CSR   11               List types on next line if 0 < NTYPES < 11
 CSK   11               List types on next line if 0 < NTYPES < 11
 CSP   11               List types on next line if 0 < NTYPES < 11
 CTR   18               List types on next line if 0 < NTYPES < 18
+CTM   10               List types on next line if 0 < NTYPES < 10
 CTP   18               List types on next line if 0 < NTYPES < 18
 CTB   17               List types on next line if 0 < NTYPES < 17
 CQR    9               List types on next line if 0 < NTYPES <  9
