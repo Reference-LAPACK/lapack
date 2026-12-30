@@ -101,6 +101,7 @@ program test_ssvd_range_boundaries
   end do
 
   call check_singleton_vectors(failures)
+  call check_scaled_range(failures)
   print '(a,i0)', 'SSVD range boundary failures = ', failures
   if (failures /= 0) stop 1
 
@@ -136,6 +137,93 @@ contains
         failures = failures + 1
       end if
       if (abs(z(1,1)*z(2,1)-1.0_sp) > tol) failures = failures + 1
+    end do
+  end subroutine
+
+  ! The drivers scale a matrix with very small or very large entries, and
+  ! have to apply the same scaling to VL and VU.
+  subroutine check_scaled_range(failures)
+    integer, intent(inout) :: failures
+    integer, parameter :: exponents(2) = [-60, 60]
+    real(sp) :: a(3,3), u(3,3), vt(3,3), w(lwork)
+    real(sp) :: s(4), expected(3), vl, vu, scale, smin
+    integer :: iw(lwork), iroutine, iscale, icase, i, ns, info, expected_ns
+
+    do iroutine = 1, 2
+      do iscale = 1, 2
+        scale = 2.0_sp**exponents(iscale)
+        do icase = 1, 7
+          smin = scale
+          expected = [4.0_sp, 2.0_sp, 1.0_sp]*scale
+          select case (icase)
+          case (1)
+            vl = 3.0_sp*scale
+            vu = 5.0_sp*scale
+            expected_ns = 1
+          case (2)
+            vl = 0.0_sp
+            vu = 3.0_sp*scale
+            expected(1:2) = expected(2:3)
+            expected_ns = 2
+          case (3)
+            ! VU must not overflow when it is scaled.
+            vl = 1.5_sp*scale
+            vu = huge(1.0_sp)
+            expected_ns = 2
+          case (4)
+            ! The interval is above all singular values.
+            vl = 0.5_sp*huge(1.0_sp)
+            vu = huge(1.0_sp)
+            expected_ns = 0
+          case (5)
+            ! VL > 0 excludes a zero singular value.
+            smin = 0.0_sp
+            vl = tiny(1.0_sp)
+            vu = huge(1.0_sp)
+            expected_ns = 2
+          case (6)
+            ! VL = 0 includes a zero singular value.
+            smin = 0.0_sp
+            vl = 0.0_sp
+            vu = scale
+            expected(1) = 0.0_sp
+            expected_ns = 1
+          case (7)
+            ! The interval is below all singular values.
+            vl = 0.0_sp
+            vu = tiny(1.0_sp)
+            expected_ns = 0
+          end select
+          a = 0.0_sp
+          a(1,1) = smin
+          a(2,2) = 2.0_sp*scale
+          a(3,3) = 4.0_sp*scale
+          ns = -1
+          if (iroutine == 1) then
+            call sgesvdx('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,3, &
+                         vt,3,w,lwork,iw,info)
+          else
+            call sgesvdmr3('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,3, &
+                           vt,3,w,lwork,iw,info)
+          end if
+          if (info /= 0 .or. ns /= expected_ns) then
+            print *, 'Scaled range routine=', iroutine, ' exponent=', &
+                     exponents(iscale), ' case=', icase, ' INFO=', info, &
+                     ' NS=', ns, ' expected NS=', expected_ns
+            failures = failures + 1
+            cycle
+          end if
+          do i = 1, ns
+            if (.not.(abs(s(i)/scale-expected(i)/scale) <= &
+                      100.0_sp*epsilon(1.0_sp))) then
+              print *, 'Scaled range routine=', iroutine, ' exponent=', &
+                       exponents(iscale), ' case=', icase, ' S=', s(i), &
+                       ' expected=', expected(i)
+              failures = failures + 1
+            end if
+          end do
+        end do
+      end do
     end do
   end subroutine
 end program
