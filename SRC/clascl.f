@@ -65,14 +65,14 @@
 *> \verbatim
 *>          KL is INTEGER
 *>          The lower bandwidth of A.  Referenced only if TYPE = 'B',
-*>          'Q' or 'Z'.
+*>          'Q' or 'Z'.  KL >= 0.
 *> \endverbatim
 *>
 *> \param[in] KU
 *> \verbatim
 *>          KU is INTEGER
 *>          The upper bandwidth of A.  Referenced only if TYPE = 'B',
-*>          'Q' or 'Z'.
+*>          'Q' or 'Z'.  KU >= 0.
 *> \endverbatim
 *>
 *> \param[in] CFROM
@@ -214,9 +214,9 @@
       ELSE IF( ITYPE.LE.3 .AND. LDA.LT.MAX( 1, M ) ) THEN
          INFO = -9
       ELSE IF( ITYPE.GE.4 ) THEN
-         IF( KL.LT.0 .OR. KL.GT.MAX( M-1, 0 ) ) THEN
+         IF( KL.LT.0 ) THEN
             INFO = -2
-         ELSE IF( KU.LT.0 .OR. KU.GT.MAX( N-1, 0 ) .OR.
+         ELSE IF( KU.LT.0 .OR.
      $            ( ( ITYPE.EQ.4 .OR. ITYPE.EQ.5 ) .AND. KL.NE.KU ) )
      $             THEN
             INFO = -3
