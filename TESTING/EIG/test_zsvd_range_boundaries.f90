@@ -101,7 +101,7 @@ contains
   subroutine check_scaled_range(failures)
     integer, intent(inout) :: failures
     integer, parameter :: exponents(2) = [-600, 600]
-    complex(dp) :: a(3,3), u(3,3), vt(3,3), w(lwork)
+    complex(dp) :: a(3,3), u(4,3), vt(3,3), w(lwork)
     real(dp) :: s(4), expected(3), vl, vu, scale, smin, rw(lwork)
     integer :: iw(lwork), iroutine, iscale, icase, i, ns, info, expected_ns
 
@@ -156,10 +156,10 @@ contains
           a(3,3) = 4.0_dp*scale
           ns = -1
           if (iroutine == 1) then
-            call zgesvdx('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,3, &
+            call zgesvdx('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,4, &
                          vt,3,w,lwork,rw,iw,info)
           else
-            call zgesvdmr3('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,3, &
+            call zgesvdmr3('V','V','V',3,3,a,3,vl,vu,1,3,ns,s,u,4, &
                            vt,3,w,lwork,rw,iw,info)
           end if
           if (info /= 0 .or. ns /= expected_ns) then
