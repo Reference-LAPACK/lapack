@@ -16,7 +16,7 @@ program test_ssbev_wide_band
   call set_lapack_xerbla(count_xerbla)
   do j = 1, n
     do i = 1, j
-      a(i,j) = real(i, sp)/(i+j)
+      a(i,j) = real(i, sp)/real(i+j, sp)
       a(j,i) = a(i,j)
     end do
     a(j,j) = real(j*j, sp)

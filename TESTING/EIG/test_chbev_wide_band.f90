@@ -16,7 +16,7 @@ program test_chbev_wide_band
   call set_lapack_xerbla(count_xerbla)
   do j = 1, n
     do i = 1, j
-      a(i,j) = cmplx(i, j, sp)/(i+j)
+      a(i,j) = cmplx(i, j, sp)/real(i+j, sp)
       a(j,i) = conjg(a(i,j))
     end do
     a(j,j) = real(j*j, sp)
