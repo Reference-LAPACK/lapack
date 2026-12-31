@@ -252,11 +252,13 @@ subroutine CLARTG( f, g, c, s, r )
             f2 = ABSSQ( fs )
             h2 = f2 + g2
          end if
+         ! Compute the direction and magnitude separately. Dividing
+         ! by the rounded c can cause overflow when rescaling r.
+         r = ( fs / sqrt( f2 ) ) * sqrt( h2 )
          ! safmin <= f2 <= h2 <= safmax
          if( f2 >= h2 * safmin ) then
             ! safmin <= f2/h2 <= 1, and h2/f2 is finite
             c = sqrt( f2 / h2 )
-            r = fs / c
             rtmax = rtmax * 2
             if( f2 > rtmin .and. h2 < rtmax ) then
                ! safmin <= sqrt( f2*h2 ) <= safmax
@@ -273,13 +275,6 @@ subroutine CLARTG( f, g, c, s, r )
             !  g2 >> f2, which means that h2 = g2.
             d = sqrt( f2 * h2 )
             c = f2 / d
-            if( c >= safmin ) then
-               r = fs / c
-            else
-               ! f2 / sqrt(f2 * h2) < safmin, then
-               !  sqrt(safmin) <= f2 * sqrt(safmax) <= h2 / sqrt(f2 * h2) <= h2 * (safmin / f2) <= h2 <= safmax
-               r = fs * ( h2 / d )
-            end if
             s = ( fs / sqrt( f2 ) ) * ( conjg( gs ) / sqrt( h2 ) )
          end if
          ! Rescale c and r
