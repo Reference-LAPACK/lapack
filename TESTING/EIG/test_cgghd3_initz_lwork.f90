@@ -39,7 +39,7 @@ contains
     external :: cgghd3, clarnv
 
     allocate(a(n,n),b(n,n),h(n,n),t(n,n),q(n,n),z(n,n))
-    tol=10*n*slamch('Precision')
+    tol=10*real(n,sp)*slamch('Precision')
 
     ! A is upper triangular outside of rows and columns ILO to IHI.
     iseed=[ 1, 2, 3, 5 ]
