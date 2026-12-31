@@ -1,0 +1,139 @@
+! Check ZGGHD3 with matrices Q and Z supplied by the caller and with less
+! than the optimal workspace:
+! - the transformations must be applied to all rows of Z for COMPZ = 'V',
+!   also for COMPQ = 'I';
+! - nothing may be written behind WORK(LWORK) for any LWORK >= 1.
+program test_zgghd3_initz_lwork
+  use, intrinsic :: iso_fortran_env, only: dp => real64
+  implicit none
+  ! Orders above the default block size, so that the blocked code is used.
+  integer, parameter :: nval(3) = [ 64, 96, 160 ]
+  integer :: i, nfail, nrun
+  external :: set_lapack_xerbla, xerbla_fail
+
+  ! The default XERBLA stops without an error code.
+  call set_lapack_xerbla(xerbla_fail)
+
+  nfail=0; nrun=0
+  do i=1,size(nval)
+    call check(nval(i),1,nval(i))
+    call check(nval(i),4,nval(i)-5)
+  end do
+  print '(a,i0,a,i0,a)', 'ZGGHD3: ',nfail,' of ',nrun,' calls failed'
+  if(nfail/=0) stop 1
+
+contains
+
+  subroutine check(n,ilo,ihi)
+    integer, intent(in) :: n, ilo, ihi
+    character, parameter :: compq(4) = [ 'I', 'I', 'V', 'V' ]
+    character, parameter :: compz(4) = [ 'I', 'V', 'I', 'V' ]
+    complex(dp), parameter :: guard = -12345
+    complex(dp), allocatable :: a(:,:), b(:,:), h(:,:), t(:,:), q(:,:), z(:,:)
+    complex(dp), allocatable :: work(:)
+    complex(dp) :: query(1)
+    real(dp) :: resid(4), tol
+    real(dp), external :: dlamch
+    integer :: iseed(4), lwval(5), i, j, info, job, lw, lwkopt, lwork
+    logical :: overrun
+    external :: zgghd3, zlarnv
+
+    allocate(a(n,n),b(n,n),h(n,n),t(n,n),q(n,n),z(n,n))
+    tol=10*n*dlamch('Precision')
+
+    ! A is upper triangular outside of rows and columns ILO to IHI.
+    iseed=[ 1, 2, 3, 5 ]
+    do j=1,n
+      call zlarnv(2,iseed,n,a(1,j))
+      call zlarnv(2,iseed,n,b(1,j))
+      b(j+1:n,j)=0
+      if(j<ilo .or. j>ihi) then
+        a(j+1:n,j)=0
+      else
+        a(max(j,ihi)+1:n,j)=0
+      end if
+    end do
+
+    call zgghd3('I','I',n,ilo,ihi,h,n,t,n,q,n,z,n,query,-1,info)
+    lwkopt=int(real(query(1)))
+    lwval=[ 1, 12*n, lwkopt/2, lwkopt-1, lwkopt ]
+    ! Leave enough room to detect an overrun without a crash.
+    allocate(work(lwkopt+6*n*64))
+
+    do lw=1,size(lwval)
+      lwork=lwval(lw)
+      do job=1,size(compq)
+        h=a; t=b
+        ! The matrix supplied for 'V' reverses the order of the rows.  Its
+        ! contents must be ignored for 'I'.
+        q=0
+        do i=1,n
+          q(i,n+1-i)=1
+        end do
+        z=q
+        work=guard
+        call zgghd3(compq(job),compz(job),n,ilo,ihi,h,n,t,n,q,n,z,n, &
+                    work,lwork,info)
+        overrun=any(work(lwork+1:)/=guard)
+        if(compq(job)=='V') q=q(n:1:-1,:)
+        if(compz(job)=='V') z=z(n:1:-1,:)
+        resid(1)=residual(a,h,q,z)
+        resid(2)=residual(b,t,q,z)
+        resid(3)=orthogonality(q)
+        resid(4)=orthogonality(z)
+        nrun=nrun+1
+        ! The negated comparison also rejects NaNs.
+        if(info/=0 .or. overrun .or. .not.all(resid<=tol) .or. &
+            below(h,1) .or. below(t,0)) then
+          nfail=nfail+1
+          print '(4a,4(a,i0),a,l1,a,4es10.2)', &
+            'COMPQ=',compq(job),' COMPZ=',compz(job), &
+            ' N=',n,' ILO=',ilo,' LWORK=',lwork,' INFO=',info, &
+            ' overrun=',overrun,' residuals A, B, Q, Z:',resid
+        end if
+      end do
+    end do
+  end subroutine
+
+  ! Largest entry of A - Q*H*Z**H relative to that of A.
+  function residual(a,h,q,z) result(r)
+    complex(dp), intent(in) :: a(:,:), h(:,:), q(:,:), z(:,:)
+    real(dp) :: r
+    r=maxval(abs(a-matmul(q,matmul(h,conjg(transpose(z))))))
+    r=r/maxval(abs(a))
+  end function
+
+  ! Largest entry of I - Q*Q**H.
+  function orthogonality(q) result(r)
+    complex(dp), intent(in) :: q(:,:)
+    complex(dp), allocatable :: e(:,:)
+    real(dp) :: r
+    integer :: i
+    e=matmul(q,conjg(transpose(q)))
+    do i=1,size(q,1)
+      e(i,i)=e(i,i)-1
+    end do
+    r=maxval(abs(e))
+  end function
+
+  ! Is there a nonzero entry below the K-th subdiagonal?
+  function below(h,k) result(l)
+    complex(dp), intent(in) :: h(:,:)
+    integer, intent(in) :: k
+    logical :: l
+    integer :: j
+    l=.false.
+    do j=1,size(h,2)
+      l=l .or. any(h(j+k+1:,j)/=0)
+    end do
+  end function
+
+end program
+
+subroutine xerbla_fail(srname,info)
+  implicit none
+  character(len=*), intent(in) :: srname
+  integer, intent(in) :: info
+  print '(3a,i0)', 'XERBLA was called by ',trim(srname),', INFO = ',info
+  stop 1
+end subroutine
