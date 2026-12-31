@@ -513,26 +513,28 @@
          I1 = I0
          N1 = N0
  145     CONTINUE
-         TEMPQ = Z( 4*I0-3 )
-         Z( 4*I0-3 ) = Z( 4*I0-3 ) + SIGMA
-         DO K = I0+1, N0
-            TEMPE = Z( 4*K-5 )
-            Z( 4*K-5 ) = Z( 4*K-5 ) * (TEMPQ / Z( 4*K-7 ))
-            TEMPQ = Z( 4*K-3 )
-            Z( 4*K-3 ) = Z( 4*K-3 ) + SIGMA + TEMPE - Z( 4*K-5 )
-         END DO
+         IF( SIGMA.GT.ZERO ) THEN
+            TEMPQ = Z( 4*I1-3 )
+            Z( 4*I1-3 ) = Z( 4*I1-3 ) + SIGMA
+            DO K = I1+1, N1
+               TEMPE = Z( 4*K-5 )
+               Z( 4*K-5 ) = Z( 4*K-5 ) * (TEMPQ / Z( 4*K-7 ))
+               TEMPQ = Z( 4*K-3 )
+               Z( 4*K-3 ) = Z( 4*K-3 ) + SIGMA + TEMPE - Z( 4*K-5 )
+            END DO
+         END IF
 *
 *        Prepare to do this on the previous block if there is one
 *
          IF( I1.GT.1 ) THEN
             N1 = I1-1
-            DO WHILE( ( I1.GE.2 ) .AND. ( Z(4*I1-5).GE.ZERO ) )
+            I1 = N1
+            SIGMA = -Z(4*N1-1)
+            Z(4*N1-1) = ZERO
+            DO WHILE( ( I1.GE.2 ) .AND. ( Z(4*I1-5).GT.ZERO ) )
                I1 = I1 - 1
             END DO
-            IF( I1.GE.1 ) THEN
-               SIGMA = -Z(4*N1-1)
-               GO TO 145
-            END IF
+            GO TO 145
          END IF
 
          DO K = 1, N
