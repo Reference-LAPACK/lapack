@@ -450,6 +450,8 @@
      $                VLTGK, VLTGK, ILTGK, ILTGK, ABSTOL, NS, S,
      $                Z, LDZ, WORK( ITEMP ), IWORK( IIWORK ),
      $                IWORK( IIFAIL ), INFO )
+         IF( NS.EQ.0 )
+     $      RETURN
          VLTGK = S( 1 ) - FUDGE*SMAX*ULP*N
          WORK( IDTGK:IDTGK+2*N-1 ) = ZERO
          CALL DCOPY( N, D, 1, WORK( IETGK ), 2 )
@@ -458,6 +460,8 @@
      $                VUTGK, VUTGK, IUTGK, IUTGK, ABSTOL, NS, S,
      $                Z, LDZ, WORK( ITEMP ), IWORK( IIWORK ),
      $                IWORK( IIFAIL ), INFO )
+         IF( NS.EQ.0 )
+     $      RETURN
          VUTGK = S( 1 ) + FUDGE*SMAX*ULP*N
          VUTGK = MIN( VUTGK, ZERO )
 *

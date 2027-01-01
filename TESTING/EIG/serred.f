@@ -81,6 +81,8 @@
 *  =====================================================================
 *
 *     .. Parameters ..
+      INTEGER            NSVD
+      PARAMETER          ( NSVD = 5 )
       INTEGER            NMAX
       REAL               ZERO, ONE
       PARAMETER          ( NMAX = 4, ZERO = 0.0E0, ONE = 1.0E0 )
@@ -93,6 +95,10 @@
 *     .. Local Arrays ..
       LOGICAL            B( NMAX )
       INTEGER            IW( 2*NMAX )
+      INTEGER            IWSVD( 12*NSVD ), MSVD( 4 ), NSVDS( 4 )
+      REAL               ASVD( NSVD, NSVD ), SSVD( NSVD ),
+     $                   USVD( NSVD, NSVD ), VTSVD( NSVD, NSVD ),
+     $                   WSVD( 40*NSVD )
       REAL               A( NMAX, NMAX ), R1( NMAX ), R2( NMAX ),
      $                   S( NMAX ), U( NMAX, NMAX ), VL( NMAX, NMAX ),
      $                   VR( NMAX, NMAX ), VT( NMAX, NMAX ),
@@ -123,6 +129,9 @@
       COMMON             / INFOC / INFOT, NOUT, OK, LERR
       COMMON             / SRNAMC / SRNAMT
       COMMON             / SSLCT / SELOPT, SELDIM, SELVAL, SELWR, SELWI
+*     ..
+*     .. Data statements ..
+      DATA               MSVD / 5, 5, 2, 4 /, NSVDS / 2, 4, 5, 5 /
 *     ..
 *     .. Executable Statements ..
 *
@@ -525,6 +534,32 @@
      $                 0, 0, NS, S, U, 1, VT, 1, W, 1, IW, INFO )
          CALL CHKXER( 'SGESVDX', INFOT, NOUT, LERR, OK )
          NT = 12
+*
+*        SGESVDX must not return INFO = 0 when SBDSVDX fails, here
+*        because of a NaN in A, on paths 1, 2, 1t and 2t.
+*
+         RONE = ONE
+         RNAN = SQRT( -RONE )
+         DO 90 J = 1, 4
+            DO 80 IHI = 1, NSVD
+               DO 70 I = 1, NSVD
+                  ASVD( I, IHI ) = ONE
+   70          CONTINUE
+   80       CONTINUE
+            ASVD( 1, 1 ) = RNAN
+            INFOT = 0
+            LERR = .FALSE.
+            CALL SGESVDX( 'V', 'V', 'A', MSVD( J ), NSVDS( J ), ASVD,
+     $                    NSVD, ZERO, ZERO, 0, 0, NS, SSVD, USVD,
+     $                    NSVD, VTSVD, NSVD, WSVD, 40*NSVD,
+     $                    IWSVD, INFO )
+            IF( LERR .OR. INFO.EQ.0 ) THEN
+               WRITE( NOUT, FMT = 9995 )'SGESVDX', MSVD( J ),
+     $              NSVDS( J ), INFO
+               OK = .FALSE.
+            END IF
+   90    CONTINUE
+         NT = NT + 4
          IF( OK ) THEN
             WRITE( NOUT, FMT = 9999 )SRNAMT( 1:LEN_TRIM( SRNAMT ) ),
      $           NT
@@ -682,6 +717,9 @@
          END IF
       END IF
 *
+ 9995 FORMAT( ' *** ', A, ' did not report the failure of the',
+     $      ' bidiagonal SVD for M = ', I2, ', N = ', I2,
+     $      ' (INFO = ', I6, ') ***' )
  9996 FORMAT( ' *** ', A, ' did not return INFO = -6 without calling',
      $      ' XERBLA for a matrix with a NaN or an infinity',
      $      ' (INFO = ', I6, ') ***' )
