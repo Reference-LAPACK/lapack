@@ -763,6 +763,7 @@
         @{
             @defgroup lasd0         lasd0:          D&C step: top level solver
             @defgroup lasdt         lasdt:          D&C step: tree
+            @defgroup lasdz         lasdz:          D&C step: split or QR sweep
             @defgroup lasd1         lasd1:          D&C step: merge subproblems
             @defgroup lasd2         lasd2:          D&C step: deflation
             @defgroup lasd3         lasd3:          D&C step: secular equation
