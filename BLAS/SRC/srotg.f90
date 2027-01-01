@@ -134,9 +134,17 @@ subroutine SROTG( a, b, c, s )
       else
          sigma = sign(one,b)
       end if
-      r = sigma*( scl*sqrt((a/scl)**2 + (b/scl)**2) )
-      c = a/r
-      s = b/r
+      r = sigma*sqrt((a/scl)**2 + (b/scl)**2)
+      if( scl == safmin ) then
+!        Compute C and S before R loses precision in the subnormal range.
+         c = (a/scl)/r
+         s = (b/scl)/r
+         r = scl*r
+      else
+         r = scl*r
+         c = a/r
+         s = b/r
+      end if
       if( anorm > bnorm ) then
          z = s
       else if( c /= zero ) then

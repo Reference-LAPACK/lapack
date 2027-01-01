@@ -347,6 +347,20 @@
       DC1(9) = 0.0D0
       DS1(9) = 1.0D0
 *
+*     When both inputs are the smallest subnormal, rounding R
+*     must not affect the normalization of the rotation.
+*
+      IF (ICASE.EQ.3) THEN
+         N = 10
+         SA = NEAREST(0.0D0,1.0D0)
+         IF (SA.GT.0.0D0 .AND. SA.LT.TINY(SA)) THEN
+            SB = SA
+            CALL DROTG(SA,SB,SC,SS)
+            CALL STEST1(SC,SQRT(0.5D0),(/1.0D0/),SFAC)
+            CALL STEST1(SS,SQRT(0.5D0),(/1.0D0/),SFAC)
+         END IF
+      END IF
+*
       DO 20 K = 1, 13
 *        .. Set N=K for identification in output if any ..
          N = K
