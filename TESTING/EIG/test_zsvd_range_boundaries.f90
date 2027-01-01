@@ -90,6 +90,43 @@ program test_zsvd_range_boundaries
     end do
   end do
 
+  call check_s_length(failures)
   print '(a,i0)', 'ZSVD range boundary failures = ', failures
   if (failures /= 0) stop 1
+
+contains
+
+  ! With zero singular values the TGK matrix has more eigenvalues in the
+  ! interval than S has elements (issue #1465).  S(N+1) may still be
+  ! overwritten when vectors are wanted.
+  subroutine check_s_length(failures)
+    integer, intent(inout) :: failures
+    integer, parameter :: n = 4
+    complex(dp) :: a(n,n), u(n+1,n), vt(n,n), w(lwork)
+    real(dp) :: s(3*n), rw(lwork), tol
+    integer :: iw(12*n), irange, ijob, last, ns, info
+    character :: job, range
+
+    tol = 100.0_dp*epsilon(1.0_dp)
+    do irange = 1, 3
+      range = 'AVI'(irange:irange)
+      do ijob = 1, 2
+        job = 'NV'(ijob:ijob)
+        a = 0.0_dp
+        a(2,2) = 2.0_dp
+        s = -1.0_dp
+        call zgesvdx(job,job,range,n,n,a,n,0.0_dp,3.0_dp,1,n,ns,s, &
+                     u,n+1,vt,n,w,lwork,rw,iw,info)
+        last = n
+        if (job == 'V') last = n + 1
+        if (info /= 0 .or. ns /= n .or. .not.(abs(s(1)-2.0_dp) <= tol) .or. &
+            any(.not.(abs(s(2:n)) <= tol)) .or. &
+            any(s(last+1:) /= -1.0_dp)) then
+          print *, 'ZGESVDX', ' JOB=', job, ' RANGE=', range, &
+                   ' INFO=', info, ' NS=', ns, ' S=', s
+          failures = failures + 1
+        end if
+      end do
+    end do
+  end subroutine
 end program

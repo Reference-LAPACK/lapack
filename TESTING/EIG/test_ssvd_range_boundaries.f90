@@ -101,6 +101,7 @@ program test_ssvd_range_boundaries
   end do
 
   call check_singleton_vectors(failures)
+  call check_s_length(failures)
   print '(a,i0)', 'SSVD range boundary failures = ', failures
   if (failures /= 0) stop 1
 
@@ -136,6 +137,52 @@ contains
         failures = failures + 1
       end if
       if (abs(z(1,1)*z(2,1)-1.0_sp) > tol) failures = failures + 1
+    end do
+  end subroutine
+
+  ! With zero singular values the TGK matrix has more eigenvalues in the
+  ! interval than S has elements (issue #1465).  S(N+1) may still be
+  ! overwritten when vectors are wanted.
+  subroutine check_s_length(failures)
+    integer, intent(inout) :: failures
+    integer, parameter :: n = 4
+    real(sp) :: d(n), e(n), z(2*n,n+1), a(n,n), u(n+1,n), vt(n,n)
+    real(sp) :: s(3*n), w(lwork), tol
+    integer :: iw(12*n), irange, ijob, iroutine, last, ns, info
+    character :: job, range
+    character(10) :: routine
+
+    tol = 100.0_sp*epsilon(1.0_sp)
+    do irange = 1, 3
+      range = 'AVI'(irange:irange)
+      do ijob = 1, 2
+        job = 'NV'(ijob:ijob)
+        do iroutine = 1, 2
+          s = -1.0_sp
+          if (iroutine == 1) then
+            routine = 'SBDSVDX'
+            d = [0.0_sp, 2.0_sp, 0.0_sp, 0.0_sp]
+            e = 0.0_sp
+            call sbdsvdx('U',job,range,n,d,e,0.0_sp,3.0_sp,1,n,ns, &
+                         s,z,2*n,w,iw,info)
+          else
+            routine = 'SGESVDX'
+            a = 0.0_sp
+            a(2,2) = 2.0_sp
+            call sgesvdx(job,job,range,n,n,a,n,0.0_sp,3.0_sp,1,n,ns, &
+                         s,u,n+1,vt,n,w,lwork,iw,info)
+          end if
+          last = n
+          if (job == 'V') last = n + 1
+          if (info /= 0 .or. ns /= n .or. .not.(abs(s(1)-2.0_sp) <= tol) .or. &
+              any(.not.(abs(s(2:n)) <= tol)) .or. &
+              any(s(last+1:) /= -1.0_sp)) then
+            print *, trim(routine), ' JOB=', job, ' RANGE=', range, &
+                     ' INFO=', info, ' NS=', ns, ' S=', s
+            failures = failures + 1
+          end if
+        end do
+      end do
     end do
   end subroutine
 end program

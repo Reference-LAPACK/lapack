@@ -184,6 +184,7 @@
 *> \param[out] WORK
 *> \verbatim
 *>          WORK is REAL array, dimension (5*N)
+*>          If JOBZ = 'N', only the first 4*N elements are used.
 *> \endverbatim
 *>
 *> \param[out] IWORK
