@@ -1,12 +1,13 @@
-! Check ZGGHD3 with matrices Q and Z supplied by the caller and with less
-! than the optimal workspace:
+! Check ZGGHD3 with matrices Q and Z supplied by the caller, with the optimal
+! and with shorter workspace:
 ! - the transformations must be applied to all rows of Z for COMPZ = 'V',
 !   also for COMPQ = 'I';
 ! - nothing may be written behind WORK(LWORK) for any LWORK >= 1.
 program test_zgghd3_initz_lwork
   use, intrinsic :: iso_fortran_env, only: dp => real64
   implicit none
-  ! Orders above the default block size, so that the blocked code is used.
+  ! Orders above the default block size of 32, so that the reference
+  ! implementation uses blocked code if the workspace is long enough.
   integer, parameter :: nval(3) = [ 64, 96, 160 ]
   integer :: i, nfail, nrun
   external :: set_lapack_xerbla, xerbla_fail
@@ -35,7 +36,7 @@ contains
     real(dp) :: resid(4), tol
     real(dp), external :: dlamch
     integer :: iseed(4), lwval(5), i, j, info, job, lw, lwkopt, lwork
-    logical :: overrun
+    logical :: overrun, finite
     external :: zgghd3, zlarnv
 
     allocate(a(n,n),b(n,n),h(n,n),t(n,n),q(n,n),z(n,n))
@@ -55,10 +56,18 @@ contains
     end do
 
     call zgghd3('I','I',n,ilo,ihi,h,n,t,n,q,n,z,n,query,-1,info)
+    if(info/=0) then
+      print '(a,i0)', 'Workspace query: INFO=',info
+      stop 1
+    end if
     lwkopt=int(real(query(1)))
-    lwval=[ 1, 12*n, lwkopt/2, lwkopt-1, lwkopt ]
+    if(lwkopt<1) then
+      print '(a,i0)', 'Workspace query: optimal LWORK=',lwkopt
+      stop 1
+    end if
+    lwval=[ 1, 12*n, max(1,lwkopt/2), max(1,lwkopt-1), lwkopt ]
     ! Leave enough room to detect an overrun without a crash.
-    allocate(work(lwkopt+6*n*64))
+    allocate(work(max(lwkopt,12*n)+6*n*64))
 
     do lw=1,size(lwval)
       lwork=lwval(lw)
@@ -81,19 +90,30 @@ contains
         resid(2)=residual(b,t,q,z)
         resid(3)=orthogonality(q)
         resid(4)=orthogonality(z)
+        ! MAXVAL may ignore a NaN, so look for it in the matrices.
+        finite=all_finite(h) .and. all_finite(t) .and. all_finite(q) &
+          .and. all_finite(z)
         nrun=nrun+1
-        ! The negated comparison also rejects NaNs.
-        if(info/=0 .or. overrun .or. .not.all(resid<=tol) .or. &
+        if(info/=0 .or. overrun .or. .not.finite .or. &
+            .not.all(resid<=tol) .or. &
             below(h,1) .or. below(t,0)) then
           nfail=nfail+1
-          print '(4a,4(a,i0),a,l1,a,4es10.2)', &
+          print '(4a,4(a,i0),2(a,l1),a,4es10.2)', &
             'COMPQ=',compq(job),' COMPZ=',compz(job), &
             ' N=',n,' ILO=',ilo,' LWORK=',lwork,' INFO=',info, &
-            ' overrun=',overrun,' residuals A, B, Q, Z:',resid
+            ' overrun=',overrun,' finite=',finite, &
+            ' residuals A, B, Q, Z:',resid
         end if
       end do
     end do
   end subroutine
+
+  ! False for an infinite entry or a NaN.
+  function all_finite(h) result(l)
+    complex(dp), intent(in) :: h(:,:)
+    logical :: l
+    l=all(abs(h)<=huge(1.0_dp))
+  end function
 
   ! Largest entry of A - Q*H*Z**H relative to that of A.
   function residual(a,h,q,z) result(r)
