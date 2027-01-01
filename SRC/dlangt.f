@@ -197,6 +197,8 @@
             CALL DLASSQ( N-1, DU, 1, SCALE, SUM )
          END IF
          ANORM = SCALE*SQRT( SUM )
+      ELSE
+         ANORM = ZERO
       END IF
 *
       DLANGT = ANORM

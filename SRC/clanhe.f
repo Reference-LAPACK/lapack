@@ -246,6 +246,8 @@
             END IF
   130    CONTINUE
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       CLANHE = VALUE

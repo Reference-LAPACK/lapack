@@ -213,6 +213,8 @@
      $                   SUM )
    90    CONTINUE
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       SLANGB = VALUE

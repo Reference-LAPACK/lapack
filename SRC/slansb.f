@@ -247,6 +247,8 @@
          END IF
          CALL SLASSQ( N, AB( L, 1 ), LDAB, SCALE, SUM )
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       SLANSB = VALUE

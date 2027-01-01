@@ -231,6 +231,8 @@
          SUM = 2*SUM
          CALL CLASSQ( N, A, LDA+1, SCALE, SUM )
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       CLANSY = VALUE

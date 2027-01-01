@@ -249,6 +249,8 @@
          END IF
          CALL ZLASSQ( N, AB( L, 1 ), LDAB, SCALE, SUM )
          VALUE = SCALE*SQRT( SUM )
+      ELSE
+         VALUE = ZERO
       END IF
 *
       ZLANSB = VALUE

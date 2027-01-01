@@ -175,6 +175,8 @@
          END IF
          CALL SLASSQ( N, D, 1, SCALE, SUM )
          ANORM = SCALE*SQRT( SUM )
+      ELSE
+         ANORM = ZERO
       END IF
 *
       CLANHT = ANORM
