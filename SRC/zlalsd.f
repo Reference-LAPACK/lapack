@@ -252,7 +252,7 @@
 *
 *     Set up the tolerance.
 *
-      IF( ( RCOND.LE.ZERO ) .OR. ( RCOND.GE.ONE ) ) THEN
+      IF( RCOND.LE.ZERO ) THEN
          RCND = EPS
       ELSE
          RCND = RCOND
@@ -280,8 +280,9 @@
       END IF
 *
       IF( N.EQ.1 ) THEN
-         IF( D( 1 ).EQ.ZERO ) THEN
+         IF( D( 1 ).EQ.ZERO .OR. RCND.GE.ONE ) THEN
             CALL ZLASET( 'A', 1, NRHS, CZERO, CZERO, B, LDB )
+            D( 1 ) = ABS( D( 1 ) )
          ELSE
             RANK = 1
             CALL ZLASCL( 'G', 0, 0, D( 1 ), ONE, 1, NRHS, B, LDB,

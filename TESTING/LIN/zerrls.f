@@ -71,8 +71,8 @@
 *     ..
 *     .. Local Scalars ..
       CHARACTER*2        C2
-      LOGICAL            NANB
-      INTEGER            INFO, IRNK, J
+      LOGICAL            NANB, NONZ
+      INTEGER            I, INFO, IRNK, J, K
       DOUBLE PRECISION   INF, NAN, ONE, RCOND, RZERO, TOL
 *     ..
 *     .. Local Arrays ..
@@ -385,6 +385,34 @@
                OK = .FALSE.
             END IF
    30    CONTINUE
+*
+*        A cutoff RCOND >= 1 treats every singular value as zero:
+*        ZGELSD returns RANK = 0 and a zero solution.
+*
+         DO 60 K = 1, 2
+            DO 50 J = 1, 2
+               A( 1, 1 ) = ( 2.0D+0, 0.0D+0 )
+               A( 2, 1 ) = ( 0.0D+0, 0.0D+0 )
+               A( 1, 2 ) = ( 0.0D+0, 0.0D+0 )
+               A( 2, 2 ) = ( 1.0D+0, 0.0D+0 )
+               B( 1, 1 ) = ( 2.0D+0, 0.0D+0 )
+               B( 2, 1 ) = ( 1.0D+0, 0.0D+0 )
+               RCOND = DBLE( J )
+               SRNAMT = 'ZGELSD'
+               INFOT = 0
+               LERR = .FALSE.
+               CALL ZGELSD( K, K, 1, A, 2, B, 2, S, RCOND, IRNK, W, LW,
+     $                      RW, IP, INFO )
+               NONZ = .FALSE.
+               DO 40 I = 1, K
+                  NONZ = NONZ .OR. ABS( B( I, 1 ) ).NE.RZERO
+   40          CONTINUE
+               IF( LERR .OR. INFO.NE.0 .OR. IRNK.NE.0 .OR. NONZ ) THEN
+                  WRITE( NOUT, FMT = 9997 )'ZGELSD', IRNK, INFO
+                  OK = .FALSE.
+               END IF
+   50       CONTINUE
+   60    CONTINUE
       END IF
 *
 *     Print a summary line.
@@ -399,6 +427,9 @@
  9998 FORMAT( ' *** ', A, ' with a NaN in one column of B did not',
      $      ' return INFO = 0 and the solution for the other column',
      $      ' without calling XERBLA (INFO = ', I6, ') ***' )
+ 9997 FORMAT( ' *** ', A6, ' with RCOND >= 1 did not return RANK = 0',
+     $      ' and a zero solution (RANK = ', I6, ', INFO = ', I6,
+     $      ') ***' )
 *
 *     End of ZERRLS
 *

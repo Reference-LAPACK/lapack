@@ -71,8 +71,8 @@
 *     ..
 *     .. Local Scalars ..
       CHARACTER*2        C2
-      LOGICAL            NANB
-      INTEGER            INFO, IRNK, J
+      LOGICAL            NANB, NONZ
+      INTEGER            I, INFO, IRNK, J, K
       REAL               INF, NAN, ONE, RCOND, RZERO, TOL
 *     ..
 *     .. Local Arrays ..
@@ -100,7 +100,7 @@
       COMMON             / SRNAMC / SRNAMT
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          ABS, LEN_TRIM, SQRT
+      INTRINSIC          ABS, LEN_TRIM, REAL, SQRT
 *     ..
 *     .. Executable Statements ..
 *
@@ -376,6 +376,34 @@
                OK = .FALSE.
             END IF
    30    CONTINUE
+*
+*        A cutoff RCOND >= 1 treats every singular value as zero:
+*        SGELSD returns RANK = 0 and a zero solution.
+*
+         DO 60 K = 1, 2
+            DO 50 J = 1, 2
+               A( 1, 1 ) = 2.0E+0
+               A( 2, 1 ) = 0.0E+0
+               A( 1, 2 ) = 0.0E+0
+               A( 2, 2 ) = 1.0E+0
+               B( 1, 1 ) = 2.0E+0
+               B( 2, 1 ) = 1.0E+0
+               RCOND = REAL( J )
+               SRNAMT = 'SGELSD'
+               INFOT = 0
+               LERR = .FALSE.
+               CALL SGELSD( K, K, 1, A, 2, B, 2, S, RCOND, IRNK, W, LW,
+     $                      IP, INFO )
+               NONZ = .FALSE.
+               DO 40 I = 1, K
+                  NONZ = NONZ .OR. B( I, 1 ).NE.RZERO
+   40          CONTINUE
+               IF( LERR .OR. INFO.NE.0 .OR. IRNK.NE.0 .OR. NONZ ) THEN
+                  WRITE( NOUT, FMT = 9997 )'SGELSD', IRNK, INFO
+                  OK = .FALSE.
+               END IF
+   50       CONTINUE
+   60    CONTINUE
       END IF
 *
 *     Print a summary line.
@@ -390,6 +418,9 @@
  9998 FORMAT( ' *** ', A, ' with a NaN in one column of B did not',
      $      ' return INFO = 0 and the solution for the other column',
      $      ' without calling XERBLA (INFO = ', I6, ') ***' )
+ 9997 FORMAT( ' *** ', A6, ' with RCOND >= 1 did not return RANK = 0',
+     $      ' and a zero solution (RANK = ', I6, ', INFO = ', I6,
+     $      ') ***' )
 *
 *     End of SERRLS
 *
