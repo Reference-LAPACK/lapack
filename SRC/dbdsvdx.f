@@ -678,7 +678,7 @@
                               ZJTJI = -DDOT( NRV, Z( IROWV,
      $                                       ICOLZ+J ),
      $                                       2, Z( IROWV, ICOLZ+I ), 2 )
-                              CALL DAXPY( NRU, ZJTJI,
+                              CALL DAXPY( NRV, ZJTJI,
      $                                    Z( IROWV, ICOLZ+J ), 2,
      $                                    Z( IROWV, ICOLZ+I ), 2 )
                            END DO
