@@ -338,6 +338,12 @@
      $                   LDU,
      $                   U, LDU, WORK, INFO )
          ELSE
+*           DLASDQ updates its input vector matrices.  U and VT are
+*           output arrays of DLASDA, so initialize the singular vectors.
+            IF( N.GT.0 ) THEN
+               CALL DLASET( 'A', N, N, ZERO, ONE, U, LDU )
+               CALL DLASET( 'A', M, M, ZERO, ONE, VT, LDU )
+            END IF
             CALL DLASDQ( 'U', SQRE, N, M, N, 0, D, E, VT, LDU, U,
      $                   LDU,
      $                   U, LDU, WORK, INFO )
