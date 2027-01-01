@@ -54,8 +54,10 @@
 *> \param[out] NINFO
 *> \verbatim
 *>          NINFO is INTEGER array, dimension (2)
-*>          NINFO( 1 ) = DTGEXC without accumulation returned INFO nonzero
-*>          NINFO( 2 ) = DTGEXC with accumulation returned INFO nonzero
+*>          NINFO( 1 ) = number of examples for which DTGEXC
+*>                       without accumulation returned INFO nonzero
+*>          NINFO( 2 ) = number of examples for which DTGEXC
+*>                       with accumulation returned INFO nonzero
 *> \endverbatim
 *>
 *> \param[out] KNT
@@ -106,7 +108,7 @@
 *     ..
 *     .. Local Scalars ..
       INTEGER            I, IFST, IFST1, IFST2, IFSTSV, ILST, ILST1,
-     $                   ILST2, ILSTSV, J, LOC, N
+     $                   ILST2, ILSTSV, INFO1, INFO2, J, LOC, N
       DOUBLE PRECISION   EPS, RES
 *     ..
 *     .. Local Arrays ..
@@ -166,7 +168,7 @@
       CALL DLASET( 'Full', N, N, ZERO, ONE, Q, LDT )
       CALL DLASET( 'Full', N, N, ZERO, ONE, Z, LDT )
       CALL DTGEXC( .FALSE., .FALSE., N, T1, LDT, S1, LDT, Q, LDT,
-     $             Z, LDT, IFST1, ILST1, WORK, LWORK, NINFO ( 1 ) )
+     $             Z, LDT, IFST1, ILST1, WORK, LWORK, INFO1 )
       DO 40 I = 1, N
          DO 30 J = 1, N
             IF( I.EQ.J .AND. Q( I, J ).NE.ONE )
@@ -185,7 +187,7 @@
       CALL DLASET( 'Full', N, N, ZERO, ONE, Q, LDT )
       CALL DLASET( 'Full', N, N, ZERO, ONE, Z, LDT )
       CALL DTGEXC( .TRUE., .TRUE., N, T2, LDT, S2, LDT, Q, LDT,
-     $             Z, LDT, IFST2, ILST2, WORK, LWORK, NINFO ( 2 ) )
+     $             Z, LDT, IFST2, ILST2, WORK, LWORK, INFO2 )
 *
 *     Compare T1 with T2 and S1 with S2
 *
@@ -201,7 +203,11 @@
      $   RES = RES + ONE / EPS
       IF( ILST1.NE.ILST2 )
      $   RES = RES + ONE / EPS
-      IF( NINFO( 1 ).NE.NINFO( 2 ) )
+      IF( INFO1.NE.0 )
+     $   NINFO( 1 ) = NINFO( 1 ) + 1
+      IF( INFO2.NE.0 )
+     $   NINFO( 2 ) = NINFO( 2 ) + 1
+      IF( INFO1.NE.INFO2 )
      $   RES = RES + ONE / EPS
 *
 *     Test orthogonality of Q and Z and backward error on T2 and S2
@@ -215,6 +221,10 @@
       CALL DGET51( 3, N, T, LDT, T2, LDT, Z, LDT, Z, LDT, WORK,
      $             RESULT( 4 ) )
       RES = RES + RESULT( 1 ) + RESULT( 2 ) + RESULT( 3 ) + RESULT( 4 )
+      IF( RES.GT.RMAX ) THEN
+         RMAX = RES
+         LMAX = KNT
+      END IF
 *
 *     Read next matrix pair
 *
