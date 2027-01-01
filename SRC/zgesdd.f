@@ -51,6 +51,20 @@
 *>
 *> Note that the routine returns VT = V**H, not V.
 *>
+*> Singular values of about EPS times the largest one, or smaller, need
+*> not be accurate, and can differ between calls with different JOBZ or
+*> LWORK. Here EPS is the relative machine precision. The reason is that
+*> the reduction to bidiagonal form changes each singular value by about
+*> that much. The SVD of the bidiagonal matrix is expected to add only a
+*> relative error of a modest multiple of SQRT( EPS ) to each value, or
+*> more if it is below the underflow threshold or if the square of its
+*> ratio to the largest one underflows. See DBDSDC for details.
+*>
+*> If singular vectors are desired and there are singular values below
+*> about SQRT( EPS ) times the largest one, QR iteration is used for a
+*> part of the bidiagonal matrix or for all of it. This can take several
+*> times longer than divide and conquer alone.
+*>
 *> \endverbatim
 *
 *  Arguments:
