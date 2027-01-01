@@ -287,7 +287,8 @@
       INTEGER            I, ID, IE, IERR, ILQF, ILTGK, IQRF, ISCL,
      $                   ITAU, ITAUP, ITAUQ, ITEMP, ITGKZ, IUTGK,
      $                   J, MAXWRK, MINMN, MINWRK, MNTHR
-      REAL               ABSTOL, ANRM, BIGNUM, EPS, SMLNUM
+      REAL               ABSTOL, ANRM, BIGNUM, EPS, SIGMA, SMLNUM,
+     $                   VLL, VUU
 *     ..
 *     .. Local Arrays ..
       REAL               DUM( 1 )
@@ -501,16 +502,51 @@
       SMLNUM = SQRT( SLAMCH( 'S' ) ) / EPS
       BIGNUM = ONE / SMLNUM
 *
-*     Scale A if max element outside range [SMLNUM,BIGNUM]
+*     Scale A if max element outside range [SMLNUM,BIGNUM]. The interval
+*     [VL,VU) has to be scaled in the same way.
 *
       ANRM = SLANGE( 'M', M, N, A, LDA, DUM )
       ISCL = 0
+      IF( VALS ) THEN
+         VLL = VL
+         VUU = VU
+      ELSE
+         VLL = ZERO
+         VUU = ZERO
+      END IF
       IF( ANRM.GT.ZERO .AND. ANRM.LT.SMLNUM ) THEN
          ISCL = 1
          CALL SLASCL( 'G', 0, 0, ANRM, SMLNUM, M, N, A, LDA, INFO )
+         IF( VALS ) THEN
+*
+*           No singular value of the scaled matrix is near BIGNUM, so
+*           cut VL and VU there to avoid an overflow.
+*
+            SIGMA = SMLNUM / ANRM
+            VLL = MIN( VL, BIGNUM / SIGMA )*SIGMA
+            VUU = MIN( VU, BIGNUM / SIGMA )*SIGMA
+         END IF
       ELSE IF( ANRM.GT.BIGNUM ) THEN
          ISCL = 1
          CALL SLASCL( 'G', 0, 0, ANRM, BIGNUM, M, N, A, LDA, INFO )
+         IF( VALS ) THEN
+*
+*           Keep positive endpoints away from zero, so that they do not
+*           underflow and a zero singular value stays on the same side.
+*
+            SIGMA = BIGNUM / ANRM
+            VLL = VL*SIGMA
+            IF( VL.GT.ZERO )
+     $         VLL = MAX( VLL, SMLNUM )
+            VUU = MAX( VU*SIGMA, SMLNUM )
+         END IF
+      END IF
+*
+*     Quick return if the interval is empty after scaling
+*
+      IF( VALS .AND. VUU.LE.VLL ) THEN
+         WORK( 1 ) = SROUNDUP_LWORK( MAXWRK )
+         RETURN
       END IF
 *
       IF( M.GE.N ) THEN
@@ -558,7 +594,7 @@
             ITEMP = ITGKZ + N*(N*2+1)
             CALL SBDSVDX( 'U', JOBZ, RNGTGK, N, WORK( ID ),
      $                    WORK( IE ),
-     $                    VL, VU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
+     $                    VLL, VUU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
      $                    N*2, WORK( ITEMP ), IWORK, INFO)
 *
 *           If needed, compute left singular vectors.
@@ -629,7 +665,7 @@
             ITEMP = ITGKZ + N*(N*2+1)
             CALL SBDSVDX( 'U', JOBZ, RNGTGK, N, WORK( ID ),
      $                    WORK( IE ),
-     $                    VL, VU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
+     $                    VLL, VUU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
      $                    N*2, WORK( ITEMP ), IWORK, INFO)
 *
 *           If needed, compute left singular vectors.
@@ -712,7 +748,7 @@
             ITEMP = ITGKZ + M*(M*2+1)
             CALL SBDSVDX( 'U', JOBZ, RNGTGK, M, WORK( ID ),
      $                    WORK( IE ),
-     $                    VL, VU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
+     $                    VLL, VUU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
      $                    M*2, WORK( ITEMP ), IWORK, INFO)
 *
 *           If needed, compute left singular vectors.
@@ -783,7 +819,7 @@
             ITEMP = ITGKZ + M*(M*2+1)
             CALL SBDSVDX( 'L', JOBZ, RNGTGK, M, WORK( ID ),
      $                    WORK( IE ),
-     $                    VL, VU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
+     $                    VLL, VUU, ILTGK, IUTGK, NS, S, WORK( ITGKZ ),
      $                    M*2, WORK( ITEMP ), IWORK, INFO)
 *
 *           If needed, compute left singular vectors.
