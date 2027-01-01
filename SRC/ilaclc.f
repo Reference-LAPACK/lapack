@@ -97,9 +97,10 @@
 *     ..
 *     .. Executable Statements ..
 *
-*     Quick test for the common case where one corner is non-zero.
-      IF( N.EQ.0 ) THEN
-         ILACLC = N
+*     An empty matrix has no non-zero column. Otherwise, quick test for
+*     the common case where one corner is non-zero.
+      IF( M.EQ.0 .OR. N.EQ.0 ) THEN
+         ILACLC = 0
       ELSE IF( A(1, N).NE.ZERO .OR. A(M, N).NE.ZERO ) THEN
          ILACLC = N
       ELSE

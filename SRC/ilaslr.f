@@ -97,9 +97,10 @@
 *     ..
 *     .. Executable Statements ..
 *
-*     Quick test for the common case where one corner is non-zero.
-      IF( M.EQ.0 ) THEN
-         ILASLR = M
+*     An empty matrix has no non-zero row. Otherwise, quick test for
+*     the common case where one corner is non-zero.
+      IF( M.EQ.0 .OR. N.EQ.0 ) THEN
+         ILASLR = 0
       ELSEIF( A(M, 1).NE.ZERO .OR. A(M, N).NE.ZERO ) THEN
          ILASLR = M
       ELSE

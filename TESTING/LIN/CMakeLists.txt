@@ -310,6 +310,7 @@ if(BUILD_SINGLE)
     DEFAULT_API ${SXLINTST}
     EXT_API ${SLINTST_NO_XBLAS})
   add_lin_executable(xlintstrfs SOURCES ${SLINTSTRFP})
+  add_lin_executable(xilasl_empty TEST SOURCES test_ilasl_empty.f90)
 endif()
 
 if(BUILD_DOUBLE)
@@ -319,6 +320,7 @@ if(BUILD_DOUBLE)
     EXT_API ${DLINTST_NO_XBLAS})
   add_lin_executable(xlintstrfd SOURCES ${DLINTSTRFP})
   add_lin_executable(xdlatbs_scaling TEST SOURCES test_dlatbs_scaling.f90)
+  add_lin_executable(xiladl_empty TEST SOURCES test_iladl_empty.f90)
 endif()
 
 if(BUILD_SINGLE AND BUILD_DOUBLE)
@@ -333,6 +335,7 @@ if(BUILD_COMPLEX)
   add_lin_executable(xlintstrfc SOURCES ${CLINTSTRFP})
   add_lin_executable(xrq_helpers_c TEST
     SOURCES ctest_rq_helpers.f90 cgerqs.f cget02.f xerbla.f)
+  add_lin_executable(xilacl_empty TEST SOURCES test_ilacl_empty.f90)
 endif()
 
 if(BUILD_COMPLEX16)
@@ -343,6 +346,7 @@ if(BUILD_COMPLEX16)
   add_lin_executable(xlintstrfz SOURCES ${ZLINTSTRFP})
   add_lin_executable(xrq_helpers_z TEST
     SOURCES ztest_rq_helpers.f90 zgerqs.f zget02.f xerbla.f)
+  add_lin_executable(xilazl_empty TEST SOURCES test_ilazl_empty.f90)
 endif()
 
 if(BUILD_COMPLEX AND BUILD_COMPLEX16)
