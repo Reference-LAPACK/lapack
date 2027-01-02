@@ -181,18 +181,18 @@
       LOGICAL            UPPER
       INTEGER            I, IMAX, J, JMAX, K, KC, KK, KNC, KP, KPC,
      $                   KSTEP, KX, NPP
-      REAL               ABSAKK, ALPHA, COLMAX, D, D11, D22, R1, ROWMAX,
-     $                   TT
+      REAL               ABSAKK, ALPHA, COLMAX, D, D11, D22, R1,
+     $                   ROWMAX, TT, SFMIN
       COMPLEX            D12, D21, T, WK, WKM1, WKP1, ZDUM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME, SISNAN
       INTEGER            ICAMAX
-      REAL               SLAPY2
-      EXTERNAL           LSAME, ICAMAX, SLAPY2, SISNAN
+      REAL               SLAPY2, SLAMCH
+      EXTERNAL           ICAMAX, LSAME, SISNAN, SLAMCH, SLAPY2
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CHPR, CSSCAL, CSWAP, XERBLA
+      EXTERNAL           CHPR, CSRSCL, CSSCAL, CSWAP, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, AIMAG, CMPLX, CONJG, MAX, REAL, SQRT
@@ -222,6 +222,10 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -361,12 +365,22 @@
 *
 *              A := A - U(k)*D(k)*U(k)**H = A - W(k)*1/D(k)*W(k)**H
 *
-               R1 = ONE / REAL( AP( KC+K-1 ) )
-               CALL CHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
+               IF( ABS( REAL( AP( KC+K-1 ) ) ).GE.SFMIN ) THEN
+                  R1 = ONE / REAL( AP( KC+K-1 ) )
+                  CALL CHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
 *
-*              Store U(k) in column k
+*                 Store U(k) in column k
 *
-               CALL CSSCAL( K-1, R1, AP( KC ), 1 )
+                  CALL CSSCAL( K-1, R1, AP( KC ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: store U(k) in column k by
+*                 CSRSCL and use it for the rank-1 update
+*
+                  R1 = REAL( AP( KC+K-1 ) )
+                  CALL CSRSCL( K-1, R1, AP( KC ), 1 )
+                  CALL CHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
+               END IF
             ELSE
 *
 *              2-by-2 pivot block D(k): columns k and k-1 now hold
@@ -568,13 +582,24 @@
 *
 *                 A := A - L(k)*D(k)*L(k)**H = A - W(k)*(1/D(k))*W(k)**H
 *
-                  R1 = ONE / REAL( AP( KC ) )
-                  CALL CHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
+                  IF( ABS( REAL( AP( KC ) ) ).GE.SFMIN ) THEN
+                     R1 = ONE / REAL( AP( KC ) )
+                     CALL CHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
      $                       AP( KC+N-K+1 ) )
 *
-*                 Store L(k) in column K
+*                    Store L(k) in column k
 *
-                  CALL CSSCAL( N-K, R1, AP( KC+1 ), 1 )
+                     CALL CSSCAL( N-K, R1, AP( KC+1 ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: store L(k) in column k by
+*                    CSRSCL and use it for the rank-1 update
+*
+                     R1 = REAL( AP( KC ) )
+                     CALL CSRSCL( N-K, R1, AP( KC+1 ), 1 )
+                     CALL CHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
+     $                       AP( KC+N-K+1 ) )
+                  END IF
                END IF
             ELSE
 *

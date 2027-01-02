@@ -199,12 +199,13 @@
       INTEGER            IMAX, J, JJ, JMAX, JP, K, KK, KKW, KP,
      $                   KSTEP, KW
       DOUBLE PRECISION   ABSAKK, ALPHA, COLMAX, D11, D21, D22, R1,
-     $                   ROWMAX, T
+     $                   ROWMAX, T, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
       INTEGER            IDAMAX
-      EXTERNAL           LSAME, IDAMAX
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, IDAMAX, LSAME
 *     ..
 *     .. External Subroutines ..
       EXTERNAL           DCOPY, DGEMMTR, DGEMV, DSCAL, DSWAP
@@ -219,6 +220,10 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( LSAME( UPLO, 'U' ) ) THEN
 *
@@ -381,8 +386,17 @@
 *                 A(1:k-1,k) := U(1:k-1,k) = W(1:k-1,kw)/D(k,k)
 *
                CALL DCOPY( K, W( 1, KW ), 1, A( 1, K ), 1 )
-               R1 = ONE / A( K, K )
-               CALL DSCAL( K-1, R1, A( 1, K ), 1 )
+               IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+                  R1 = ONE / A( K, K )
+                  CALL DSCAL( K-1, R1, A( 1, K ), 1 )
+               ELSE
+*
+*                 Divide, since 1/D(k) can overflow
+*
+                  DO 15 J = 1, K - 1
+                     A( J, K ) = A( J, K ) / A( K, K )
+   15             CONTINUE
+               END IF
 *
             ELSE
 *
@@ -662,8 +676,17 @@
 *
                CALL DCOPY( N-K+1, W( K, K ), 1, A( K, K ), 1 )
                IF( K.LT.N ) THEN
-                  R1 = ONE / A( K, K )
-                  CALL DSCAL( N-K, R1, A( K+1, K ), 1 )
+                  IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+                     R1 = ONE / A( K, K )
+                     CALL DSCAL( N-K, R1, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    Divide, since 1/D(k) can overflow
+*
+                     DO 75 J = K + 1, N
+                        A( J, K ) = A( J, K ) / A( K, K )
+   75                CONTINUE
+                  END IF
                END IF
 *
             ELSE

@@ -146,19 +146,19 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, IINFO, J, K, KP
-      REAL               S
+      REAL               S, SFMIN
       COMPLEX            AK, AKM1, AKM1K, BK, BKM1, DENOM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CSSCAL, CSYCONV, CSWAP, CTRSM,
-     $                   XERBLA
+      EXTERNAL           CSRSCL, CSSCAL, CSWAP, CSYCONV, CTRSM, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          CONJG, MAX, REAL
+      INTRINSIC          ABS, CONJG, MAX, REAL
 *     ..
 *     .. Executable Statements ..
 *
@@ -184,6 +184,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
 *     Convert A
 *
@@ -222,8 +226,12 @@
          I=N
          DO WHILE ( I .GE. 1 )
             IF( IPIV(I) .GT. 0 ) THEN
-              S = REAL( ONE ) / REAL( A( I, I ) )
-              CALL CSSCAL( NRHS, S, B( I, 1 ), LDB )
+              IF( ABS( REAL( A( I, I ) ) ).GE.SFMIN ) THEN
+                 S = REAL( ONE ) / REAL( A( I, I ) )
+                 CALL CSSCAL( NRHS, S, B( I, 1 ), LDB )
+              ELSE
+                 CALL CSRSCL( NRHS, REAL( A( I, I ) ), B( I, 1 ), LDB )
+              END IF
             ELSEIF ( I .GT. 1) THEN
                IF ( IPIV(I-1) .EQ. IPIV(I) ) THEN
                   AKM1K = WORK(I)
@@ -300,8 +308,12 @@
          I=1
          DO WHILE ( I .LE. N )
             IF( IPIV(I) .GT. 0 ) THEN
-              S = REAL( ONE ) / REAL( A( I, I ) )
-              CALL CSSCAL( NRHS, S, B( I, 1 ), LDB )
+              IF( ABS( REAL( A( I, I ) ) ).GE.SFMIN ) THEN
+                 S = REAL( ONE ) / REAL( A( I, I ) )
+                 CALL CSSCAL( NRHS, S, B( I, 1 ), LDB )
+              ELSE
+                 CALL CSRSCL( NRHS, REAL( A( I, I ) ), B( I, 1 ), LDB )
+              END IF
             ELSE
                   AKM1K = WORK(I)
                   AKM1 = A( I, I ) / CONJG( AKM1K )

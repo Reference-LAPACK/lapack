@@ -16,7 +16,7 @@ set(SLINTST
   schktz.f
   sdrvgt.f sdrvls.f sdrvpb.f
   sdrvpp.f sdrvpt.f sdrvsp.f sdrvsy_rook.f sdrvsy_rk.f
-  sdrvsy_aa.f sdrvsy_aa_2stage.f
+  sdrvsy_aa.f sdrvsy_aa_2stage.f sdrvsy_subpiv.f
   serrcxx.f serrgt.f serrlq.f serrls.f
   serrps.f serrql.f serrqp.f serrqr.f
   serrrq.f serrtr.f serrtz.f
@@ -65,7 +65,7 @@ set(CLINTST
   cchktb.f
   cchktp.f cchktr.f cchktz.f
   cdrvgt.f cdrvhe_rook.f cdrvhe_rk.f
-  cdrvhe_aa.f cdrvhe_aa_2stage.f cdrvsy_aa_2stage.f
+  cdrvhe_aa.f cdrvhe_aa_2stage.f cdrvsy_aa_2stage.f cdrvsy_subpiv.f
   cdrvhp.f
   cdrvls.f cdrvpb.f cdrvpp.f cdrvpt.f
   cdrvsp.f cdrvsy_rook.f cdrvsy_rk.f
@@ -123,7 +123,7 @@ set(DLINTST
   dchktz.f
   ddrvgt.f ddrvls.f ddrvpb.f
   ddrvpp.f ddrvpt.f ddrvsp.f ddrvsy_rook.f ddrvsy_rk.f
-  ddrvsy_aa.f ddrvsy_aa_2stage.f
+  ddrvsy_aa.f ddrvsy_aa_2stage.f ddrvsy_subpiv.f
   derrcxx.f derrgt.f derrlq.f derrls.f
   derrps.f derrql.f derrqp.f derrqr.f
   derrrq.f derrtr.f derrtz.f
@@ -177,7 +177,7 @@ set(ZLINTST
   zdrvhp.f
   zdrvls.f zdrvpb.f zdrvpp.f zdrvpt.f
   zdrvsp.f zdrvsy_rook.f zdrvsy_rk.f
-  zdrvsy_aa.f zdrvsy_aa_2stage.f
+  zdrvsy_aa.f zdrvsy_aa_2stage.f zdrvsy_subpiv.f
   zerrcxx.f zerrgt.f zerrlq.f
   zerrls.f zerrps.f zerrql.f zerrqp.f
   zerrqr.f zerrrq.f zerrtr.f zerrtz.f

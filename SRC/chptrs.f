@@ -134,19 +134,20 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            J, K, KC, KP
-      REAL               S
+      REAL               S, SFMIN
       COMPLEX            AK, AKM1, AKM1K, BK, BKM1, DENOM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CGEMV, CGERU, CLACGV, CSSCAL, CSWAP,
+      EXTERNAL           CGEMV, CGERU, CLACGV, CSRSCL, CSSCAL, CSWAP,
      $                   XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          CONJG, MAX, REAL
+      INTRINSIC          ABS, CONJG, MAX, REAL
 *     ..
 *     .. Executable Statements ..
 *
@@ -170,6 +171,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -208,8 +213,12 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            S = REAL( ONE ) / REAL( AP( KC+K-1 ) )
-            CALL CSSCAL( NRHS, S, B( K, 1 ), LDB )
+            IF( ABS( REAL( AP( KC+K-1 ) ) ).GE.SFMIN ) THEN
+               S = REAL( ONE ) / REAL( AP( KC+K-1 ) )
+               CALL CSSCAL( NRHS, S, B( K, 1 ), LDB )
+            ELSE
+               CALL CSRSCL( NRHS, REAL( AP( KC+K-1 ) ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -351,8 +360,12 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            S = REAL( ONE ) / REAL( AP( KC ) )
-            CALL CSSCAL( NRHS, S, B( K, 1 ), LDB )
+            IF( ABS( REAL( AP( KC ) ) ).GE.SFMIN ) THEN
+               S = REAL( ONE ) / REAL( AP( KC ) )
+               CALL CSSCAL( NRHS, S, B( K, 1 ), LDB )
+            ELSE
+               CALL CSRSCL( NRHS, REAL( AP( KC ) ), B( K, 1 ), LDB )
+            END IF
             KC = KC + N - K + 1
             K = K + 1
          ELSE

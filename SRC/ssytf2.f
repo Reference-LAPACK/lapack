@@ -217,12 +217,13 @@
       LOGICAL            UPPER
       INTEGER            I, IMAX, J, JMAX, K, KK, KP, KSTEP
       REAL               ABSAKK, ALPHA, COLMAX, D11, D12, D21, D22, R1,
-     $                   ROWMAX, T, WK, WKM1, WKP1
+     $                   ROWMAX, T, WK, WKM1, WKP1, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME, SISNAN
       INTEGER            ISAMAX
-      EXTERNAL           LSAME, ISAMAX, SISNAN
+      REAL               SLAMCH
+      EXTERNAL           ISAMAX, LSAME, SISNAN, SLAMCH
 *     ..
 *     .. External Subroutines ..
       EXTERNAL           SSCAL, SSWAP, SSYR, XERBLA
@@ -251,6 +252,10 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -365,12 +370,24 @@
 *
 *              A := A - U(k)*D(k)*U(k)**T = A - W(k)*1/D(k)*W(k)**T
 *
-               R1 = ONE / A( K, K )
-               CALL SSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
+               IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+                  R1 = ONE / A( K, K )
+                  CALL SSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
 *
-*              Store U(k) in column k
+*                 Store U(k) in column k
 *
-               CALL SSCAL( K-1, R1, A( 1, K ), 1 )
+                  CALL SSCAL( K-1, R1, A( 1, K ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: store U(k) in column k by
+*                 division and use it for the rank-1 update
+*
+                  R1 = A( K, K )
+                  DO 25 I = 1, K - 1
+                     A( I, K ) = A( I, K ) / R1
+   25             CONTINUE
+                  CALL SSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
+               END IF
             ELSE
 *
 *              2-by-2 pivot block D(k): columns k and k-1 now hold
@@ -540,13 +557,26 @@
 *
 *                 A := A - L(k)*D(k)*L(k)**T = A - W(k)*(1/D(k))*W(k)**T
 *
-                  D11 = ONE / A( K, K )
-                  CALL SSYR( UPLO, N-K, -D11, A( K+1, K ), 1,
+                  IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+                     D11 = ONE / A( K, K )
+                     CALL SSYR( UPLO, N-K, -D11, A( K+1, K ), 1,
      $                       A( K+1, K+1 ), LDA )
 *
-*                 Store L(k) in column K
+*                    Store L(k) in column k
 *
-                  CALL SSCAL( N-K, D11, A( K+1, K ), 1 )
+                     CALL SSCAL( N-K, D11, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: store L(k) in column k by
+*                    division and use it for the rank-1 update
+*
+                     D11 = A( K, K )
+                     DO 65 I = K + 1, N
+                        A( I, K ) = A( I, K ) / D11
+   65                CONTINUE
+                     CALL SSYR( UPLO, N-K, -D11, A( K+1, K ), 1,
+     $                       A( K+1, K+1 ), LDA )
+                  END IF
                END IF
             ELSE
 *

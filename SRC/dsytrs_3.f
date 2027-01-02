@@ -184,14 +184,15 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, J, K, KP
-      DOUBLE PRECISION   AK, AKM1, AKM1K, BK, BKM1, DENOM
+      DOUBLE PRECISION   AK, AKM1, AKM1K, BK, BKM1, DENOM, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           DSCAL, DSWAP, DTRSM, XERBLA
+      EXTERNAL           DRSCL, DSCAL, DSWAP, DTRSM, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, MAX
@@ -220,6 +221,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -253,7 +258,11 @@
          I = N
          DO WHILE ( I.GE.1 )
             IF( IPIV( I ).GT.0 ) THEN
-               CALL DSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               IF( ABS( A( I, I ) ).GE.SFMIN ) THEN
+                  CALL DSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               ELSE
+                  CALL DRSCL( NRHS, A( I, I ), B( I, 1 ), LDB )
+               END IF
             ELSE IF ( I.GT.1 ) THEN
                AKM1K = E( I )
                AKM1 = A( I-1, I-1 ) / AKM1K
@@ -322,7 +331,11 @@
          I = 1
          DO WHILE ( I.LE.N )
             IF( IPIV( I ).GT.0 ) THEN
-               CALL DSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               IF( ABS( A( I, I ) ).GE.SFMIN ) THEN
+                  CALL DSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               ELSE
+                  CALL DRSCL( NRHS, A( I, I ), B( I, 1 ), LDB )
+               END IF
             ELSE IF( I.LT.N ) THEN
                AKM1K = E( I )
                AKM1 = A( I, I ) / AKM1K

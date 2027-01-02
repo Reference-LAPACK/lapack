@@ -214,16 +214,17 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, IMAX, J, JMAX, K, KK, KP, KSTEP
-      DOUBLE PRECISION   ABSAKK, ALPHA, COLMAX, ROWMAX
+      DOUBLE PRECISION   ABSAKK, ALPHA, COLMAX, ROWMAX, SCL, SFMIN
       COMPLEX*16         D11, D12, D21, D22, R1, T, WK, WKM1, WKP1, Z
 *     ..
 *     .. External Functions ..
       LOGICAL            DISNAN, LSAME
       INTEGER            IZAMAX
-      EXTERNAL           DISNAN, LSAME, IZAMAX
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DISNAN, DLAMCH, IZAMAX, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           XERBLA, ZSCAL, ZSWAP, ZSYR
+      EXTERNAL           XERBLA, ZDSCAL, ZSCAL, ZSWAP, ZSYR
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, AIMAG, DBLE, MAX, SQRT
@@ -255,6 +256,12 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = DLAMCH( 'S' )
+      SCL = ONE / ( 2*SFMIN )
 *
       IF( UPPER ) THEN
 *
@@ -368,12 +375,25 @@
 *
 *              A := A - U(k)*D(k)*U(k)**T = A - W(k)*1/D(k)*W(k)**T
 *
-               R1 = CONE / A( K, K )
-               CALL ZSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
+               IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                  R1 = CONE / A( K, K )
+                  CALL ZSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
 *
-*              Store U(k) in column k
+*                 Store U(k) in column k
 *
-               CALL ZSCAL( K-1, R1, A( 1, K ), 1 )
+                  CALL ZSCAL( K-1, R1, A( 1, K ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: scale D(k) and column k up
+*                 first, store U(k) in column k and use it for the
+*                 rank-1 update
+*
+                  CALL ZDSCAL( K-1, SCL, A( 1, K ), 1 )
+                  R1 = CONE / ( SCL*A( K, K ) )
+                  CALL ZSCAL( K-1, R1, A( 1, K ), 1 )
+                  CALL ZSYR( UPLO, K-1, -A( K, K ), A( 1, K ), 1, A,
+     $                       LDA )
+               END IF
             ELSE
 *
 *              2-by-2 pivot block D(k): columns k and k-1 now hold
@@ -542,13 +562,26 @@
 *
 *                 A := A - L(k)*D(k)*L(k)**T = A - W(k)*(1/D(k))*W(k)**T
 *
-                  R1 = CONE / A( K, K )
-                  CALL ZSYR( UPLO, N-K, -R1, A( K+1, K ), 1,
+                  IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                     R1 = CONE / A( K, K )
+                     CALL ZSYR( UPLO, N-K, -R1, A( K+1, K ), 1,
      $                       A( K+1, K+1 ), LDA )
 *
-*                 Store L(k) in column K
+*                    Store L(k) in column k
 *
-                  CALL ZSCAL( N-K, R1, A( K+1, K ), 1 )
+                     CALL ZSCAL( N-K, R1, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: scale D(k) and column k up
+*                    first, store L(k) in column k and use it for the
+*                    rank-1 update
+*
+                     CALL ZDSCAL( N-K, SCL, A( K+1, K ), 1 )
+                     R1 = CONE / ( SCL*A( K, K ) )
+                     CALL ZSCAL( N-K, R1, A( K+1, K ), 1 )
+                     CALL ZSYR( UPLO, N-K, -A( K, K ), A( K+1, K ), 1,
+     $                       A( K+1, K+1 ), LDA )
+                  END IF
                END IF
             ELSE
 *

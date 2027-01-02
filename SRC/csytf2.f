@@ -214,16 +214,17 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, IMAX, J, JMAX, K, KK, KP, KSTEP
-      REAL               ABSAKK, ALPHA, COLMAX, ROWMAX
+      REAL               ABSAKK, ALPHA, COLMAX, ROWMAX, SCL, SFMIN
       COMPLEX            D11, D12, D21, D22, R1, T, WK, WKM1, WKP1, Z
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME, SISNAN
       INTEGER            ICAMAX
-      EXTERNAL           LSAME, ICAMAX, SISNAN
+      REAL               SLAMCH
+      EXTERNAL           ICAMAX, LSAME, SISNAN, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CSCAL, CSWAP, CSYR, XERBLA
+      EXTERNAL           CSCAL, CSSCAL, CSWAP, CSYR, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, AIMAG, MAX, REAL, SQRT
@@ -255,6 +256,12 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = SLAMCH( 'S' )
+      SCL = ONE / ( 2*SFMIN )
 *
       IF( UPPER ) THEN
 *
@@ -368,12 +375,25 @@
 *
 *              A := A - U(k)*D(k)*U(k)**T = A - W(k)*1/D(k)*W(k)**T
 *
-               R1 = CONE / A( K, K )
-               CALL CSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
+               IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                  R1 = CONE / A( K, K )
+                  CALL CSYR( UPLO, K-1, -R1, A( 1, K ), 1, A, LDA )
 *
-*              Store U(k) in column k
+*                 Store U(k) in column k
 *
-               CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+                  CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: scale D(k) and column k up
+*                 first, store U(k) in column k and use it for the
+*                 rank-1 update
+*
+                  CALL CSSCAL( K-1, SCL, A( 1, K ), 1 )
+                  R1 = CONE / ( SCL*A( K, K ) )
+                  CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+                  CALL CSYR( UPLO, K-1, -A( K, K ), A( 1, K ), 1, A,
+     $                       LDA )
+               END IF
             ELSE
 *
 *              2-by-2 pivot block D(k): columns k and k-1 now hold
@@ -542,13 +562,26 @@
 *
 *                 A := A - L(k)*D(k)*L(k)**T = A - W(k)*(1/D(k))*W(k)**T
 *
-                  R1 = CONE / A( K, K )
-                  CALL CSYR( UPLO, N-K, -R1, A( K+1, K ), 1,
+                  IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                     R1 = CONE / A( K, K )
+                     CALL CSYR( UPLO, N-K, -R1, A( K+1, K ), 1,
      $                       A( K+1, K+1 ), LDA )
 *
-*                 Store L(k) in column K
+*                    Store L(k) in column k
 *
-                  CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                     CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: scale D(k) and column k up
+*                    first, store L(k) in column k and use it for the
+*                    rank-1 update
+*
+                     CALL CSSCAL( N-K, SCL, A( K+1, K ), 1 )
+                     R1 = CONE / ( SCL*A( K, K ) )
+                     CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                     CALL CSYR( UPLO, N-K, -A( K, K ), A( K+1, K ), 1,
+     $                       A( K+1, K+1 ), LDA )
+                  END IF
                END IF
             ELSE
 *

@@ -139,19 +139,20 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            J, K, KP
-      DOUBLE PRECISION   S
+      DOUBLE PRECISION   S, SFMIN
       COMPLEX*16         AK, AKM1, AKM1K, BK, BKM1, DENOM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           XERBLA, ZDSCAL, ZGEMV, ZGERU, ZLACGV,
+      EXTERNAL           XERBLA, ZDRSCL, ZDSCAL, ZGEMV, ZGERU, ZLACGV,
      $                   ZSWAP
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          CONJG, DBLE, MAX
+      INTRINSIC          ABS, CONJG, DBLE, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -177,6 +178,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -214,8 +219,12 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            S = DBLE( ONE ) / DBLE( A( K, K ) )
-            CALL ZDSCAL( NRHS, S, B( K, 1 ), LDB )
+            IF( ABS( DBLE( A( K, K ) ) ).GE.SFMIN ) THEN
+               S = DBLE( ONE ) / DBLE( A( K, K ) )
+               CALL ZDSCAL( NRHS, S, B( K, 1 ), LDB )
+            ELSE
+               CALL ZDRSCL( NRHS, DBLE( A( K, K ) ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -354,8 +363,12 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            S = DBLE( ONE ) / DBLE( A( K, K ) )
-            CALL ZDSCAL( NRHS, S, B( K, 1 ), LDB )
+            IF( ABS( DBLE( A( K, K ) ) ).GE.SFMIN ) THEN
+               S = DBLE( ONE ) / DBLE( A( K, K ) )
+               CALL ZDSCAL( NRHS, S, B( K, 1 ), LDB )
+            ELSE
+               CALL ZDRSCL( NRHS, DBLE( A( K, K ) ), B( K, 1 ), LDB )
+            END IF
             K = K + 1
          ELSE
 *

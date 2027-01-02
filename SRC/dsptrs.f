@@ -134,17 +134,18 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            J, K, KC, KP
-      DOUBLE PRECISION   AK, AKM1, AKM1K, BK, BKM1, DENOM
+      DOUBLE PRECISION   AK, AKM1, AKM1K, BK, BKM1, DENOM, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           DGEMV, DGER, DSCAL, DSWAP, XERBLA
+      EXTERNAL           DGEMV, DGER, DRSCL, DSCAL, DSWAP, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -168,6 +169,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -206,7 +211,11 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL DSCAL( NRHS, ONE / AP( KC+K-1 ), B( K, 1 ), LDB )
+            IF( ABS( AP( KC+K-1 ) ).GE.SFMIN ) THEN
+               CALL DSCAL( NRHS, ONE / AP( KC+K-1 ), B( K, 1 ), LDB )
+            ELSE
+               CALL DRSCL( NRHS, AP( KC+K-1 ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -339,7 +348,11 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL DSCAL( NRHS, ONE / AP( KC ), B( K, 1 ), LDB )
+            IF( ABS( AP( KC ) ).GE.SFMIN ) THEN
+               CALL DSCAL( NRHS, ONE / AP( KC ), B( K, 1 ), LDB )
+            ELSE
+               CALL DRSCL( NRHS, AP( KC ), B( K, 1 ), LDB )
+            END IF
             KC = KC + N - K + 1
             K = K + 1
          ELSE

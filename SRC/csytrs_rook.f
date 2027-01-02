@@ -156,16 +156,18 @@
       LOGICAL            UPPER
       INTEGER            J, K, KP
       COMPLEX            AK, AKM1, AKM1K, BK, BKM1, DENOM
+      REAL               SCL, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CGEMV, CGERU, CSCAL, CSWAP, XERBLA
+      EXTERNAL           CGEMV, CGERU, CSCAL, CSSCAL, CSWAP, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, AIMAG, MAX, REAL
 *     ..
 *     .. Executable Statements ..
 *
@@ -191,6 +193,12 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = SLAMCH( 'S' )
+      SCL = REAL( CONE ) / ( 2*SFMIN )
 *
       IF( UPPER ) THEN
 *
@@ -228,7 +236,17 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL CSCAL( NRHS, CONE / A( K, K ), B( K, 1 ), LDB )
+            AK = A( K, K )
+            IF( MAX( ABS( REAL( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+               CALL CSCAL( NRHS, CONE / AK, B( K, 1 ), LDB )
+            ELSE
+*
+*              1/D(k) can overflow: scale D(k) and B up first
+*
+               CALL CSSCAL( NRHS, SCL, B( K, 1 ), LDB )
+               CALL CSCAL( NRHS, CONE / ( SCL*AK ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -370,7 +388,17 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL CSCAL( NRHS, CONE / A( K, K ), B( K, 1 ), LDB )
+            AK = A( K, K )
+            IF( MAX( ABS( REAL( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+               CALL CSCAL( NRHS, CONE / AK, B( K, 1 ), LDB )
+            ELSE
+*
+*              1/D(k) can overflow: scale D(k) and B up first
+*
+               CALL CSSCAL( NRHS, SCL, B( K, 1 ), LDB )
+               CALL CSCAL( NRHS, CONE / ( SCL*AK ), B( K, 1 ), LDB )
+            END IF
             K = K + 1
          ELSE
 *

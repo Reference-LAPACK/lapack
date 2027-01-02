@@ -146,19 +146,19 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, IINFO, J, K, KP
-      DOUBLE PRECISION   S
+      DOUBLE PRECISION   S, SFMIN
       COMPLEX*16         AK, AKM1, AKM1K, BK, BKM1, DENOM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           ZDSCAL, ZSYCONV, ZSWAP, ZTRSM,
-     $                   XERBLA
+      EXTERNAL           XERBLA, ZDRSCL, ZDSCAL, ZSWAP, ZSYCONV, ZTRSM
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          CONJG, DBLE, MAX
+      INTRINSIC          ABS, CONJG, DBLE, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -184,6 +184,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
 *     Convert A
 *
@@ -222,8 +226,12 @@
          I=N
          DO WHILE ( I .GE. 1 )
             IF( IPIV(I) .GT. 0 ) THEN
-              S = DBLE( ONE ) / DBLE( A( I, I ) )
-              CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+              IF( ABS( DBLE( A( I, I ) ) ).GE.SFMIN ) THEN
+                 S = DBLE( ONE ) / DBLE( A( I, I ) )
+                 CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+              ELSE
+                 CALL ZDRSCL( NRHS, DBLE( A( I, I ) ), B( I, 1 ), LDB )
+              END IF
             ELSEIF ( I .GT. 1) THEN
                IF ( IPIV(I-1) .EQ. IPIV(I) ) THEN
                   AKM1K = WORK(I)
@@ -300,8 +308,12 @@
          I=1
          DO WHILE ( I .LE. N )
             IF( IPIV(I) .GT. 0 ) THEN
-              S = DBLE( ONE ) / DBLE( A( I, I ) )
-              CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+              IF( ABS( DBLE( A( I, I ) ) ).GE.SFMIN ) THEN
+                 S = DBLE( ONE ) / DBLE( A( I, I ) )
+                 CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+              ELSE
+                 CALL ZDRSCL( NRHS, DBLE( A( I, I ) ), B( I, 1 ), LDB )
+              END IF
             ELSE
                   AKM1K = WORK(I)
                   AKM1 = A( I, I ) / CONJG( AKM1K )
