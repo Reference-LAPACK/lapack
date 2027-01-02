@@ -23,7 +23,7 @@
 *>
 *> ZERRGG tests the error exits for ZGGES, ZGGESX, ZGGEV, ZGGEVX,
 *> ZGGES3, ZGGEV3, ZGGGLM, ZGGHRD, ZGGLSE, ZGGQRF, ZGGRQF,
-*> ZGGSVD3, ZGGSVP3, ZHGEQZ, ZTGEVC, ZTGEXC, ZTGSEN, ZTGSJA,
+*> ZGGSVD3, ZGGSVP3, ZHGEQZ, ZTGEVC, ZTGEVC3, ZTGEXC, ZTGSEN, ZTGSJA,
 *> ZTGSNA, ZTGSYL, ZUNBDB, and ZUNCSD.
 *> \endverbatim
 *
@@ -102,7 +102,8 @@
 *     .. External Subroutines ..
       EXTERNAL           CHKXER, ZGGES,  ZGGESX, ZGGEV,  ZGGEVX, ZGGGLM,
      $                   ZGGHRD, ZGGLSE, ZGGQRF, ZGGRQF,
-     $                   ZHGEQZ, ZTGEVC, ZTGEXC, ZTGSEN, ZTGSJA, ZTGSNA,
+     $                   ZHGEQZ, ZTGEVC, ZTGEVC3, ZTGEXC, ZTGSEN,
+     $                   ZTGSJA, ZTGSNA,
      $                   ZTGSYL, ZUNBDB, ZUNCSD, ZGGES3, ZGGEV3, ZGGHD3,
      $                   ZGGSVD3, ZGGSVP3, XLAENV
 *     ..
@@ -308,6 +309,47 @@
      $                RW, INFO )
          CALL CHKXER( 'ZTGEVC', INFOT, NOUT, LERR, OK )
          NT = NT + 8
+*
+*        ZTGEVC3
+*
+         SRNAMT = 'ZTGEVC3'
+         INFOT = 1
+         CALL ZTGEVC3( '/', 'A', SEL, 0, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 2
+         CALL ZTGEVC3( 'R', '/', SEL, 0, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 4
+         CALL ZTGEVC3( 'R', 'A', SEL, -1, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 6
+         CALL ZTGEVC3( 'R', 'A', SEL, 2, A, 1, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 8
+         CALL ZTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 12
+         CALL ZTGEVC3( 'L', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 14
+         CALL ZTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 15
+         CALL ZTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 1, M, W, LW, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 18
+         CALL ZTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, 0, INFO )
+         CALL CHKXER( 'ZTGEVC3', INFOT, NOUT, LERR, OK )
+         NT = NT + 9
 *
 *     Test error exits for the GSV path.
 *

@@ -23,7 +23,7 @@
 *>
 *> SERRGG tests the error exits for SGGES, SGGESX, SGGEV, SGGEVX,
 *> SGGES3, SGGEV3, SGGGLM, SGGHRD, SGGLSE, SGGQRF, SGGRQF,
-*> SGGSVD3, SGGSVP3, SHGEQZ, SORBDB, SORCSD, STGEVC, STGEXC, STGSEN,
+*> SGGSVD3, SGGSVP3, SHGEQZ, SORBDB, SORCSD, STGEVC, STGEVC3, STGEXC, STGSEN,
 *> STGSJA, STGSNA, and STGSYL.
 *> \endverbatim
 *
@@ -99,7 +99,8 @@
 *     .. External Subroutines ..
       EXTERNAL           CHKXER, SGGES, SGGESX, SGGEV, SGGEVX, SGGGLM,
      $                   SGGHRD, SGGLSE, SGGQRF, SGGRQF,
-     $                   SHGEQZ, SORBDB, SORCSD, STGEVC, STGEXC, STGSEN,
+     $                   SHGEQZ, SORBDB, SORCSD, STGEVC, STGEVC3,
+     $                   STGEXC, STGSEN,
      $                   STGSJA, STGSNA, STGSYL, SGGES3, SGGEV3, SGGHD3,
      $                   SGGSVD3, SGGSVP3, XLAENV
 *     ..
@@ -305,6 +306,49 @@
      $                INFO )
          CALL CHKXER( 'STGEVC', INFOT, NOUT, LERR, OK )
          NT = NT + 8
+*
+*        STGEVC3
+*
+         SRNAMT = 'STGEVC3'
+         R2( 1 ) = 0.0E0
+         R2( 2 ) = 0.0E0
+         INFOT = 1
+         CALL STGEVC3( '/', 'A', SEL, 0, A, 1, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 2
+         CALL STGEVC3( 'R', '/', SEL, 0, A, 1, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 4
+         CALL STGEVC3( 'R', 'A', SEL, -1, A, 1, B, 1, R1, R2, R3, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 6
+         CALL STGEVC3( 'R', 'A', SEL, 2, A, 1, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 8
+         CALL STGEVC3( 'R', 'A', SEL, 2, A, 2, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 13
+         CALL STGEVC3( 'L', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 15
+         CALL STGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 16
+         CALL STGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 1, M, W, LW, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 19
+         CALL STGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, 0, INFO )
+         CALL CHKXER( 'STGEVC3', INFOT, NOUT, LERR, OK )
+         NT = NT + 9
 *
 *     Test error exits for the GSV path.
 *

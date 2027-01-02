@@ -179,7 +179,8 @@ SLASRC = \
    slasyf_aa.o ssysv_aa.o ssytrf_aa.o ssytrs_aa.o \
    ssysv_aa_2stage.o ssytrf_aa_2stage.o ssytrs_aa_2stage.o \
    stbcon.o \
-   stbrfs.o stbtrs.o stgevc.o stgex2.o stgexc.o stgsen.o \
+   stbrfs.o stbtrs.o stgevc.o stgevc3.o stgex2.o stgexc.o stgsen.o \
+   slal2s.o slalhs.o slalsl.o slalsr.o slau2s.o slauhs.o islanb.o islapb.o \
    stgsja.o stgsna.o stgsy2.o stgsyl.o stpcon.o stprfs.o stptri.o \
    stptrs.o \
    strcon.o strevc.o strevc3.o strexc.o strrfs.o strsen.o strsna.o strsyl.o \
@@ -281,7 +282,8 @@ CLASRC = \
    csytf2_rk.o csytrf_rk.o csytrf_aa.o csytrs_3.o csytrs_aa.o \
    csytri_3.o csytri_3x.o csycon_3.o csysv_rk.o csysv_aa.o \
    csysv_aa_2stage.o csytrf_aa_2stage.o csytrs_aa_2stage.o \
-   ctbcon.o ctbrfs.o ctbtrs.o ctgevc.o ctgex2.o \
+   ctbcon.o ctbrfs.o ctbtrs.o ctgevc.o ctgevc3.o ctgex2.o \
+   clalsl.o clalsr.o iclanb.o iclapb.o \
    ctgexc.o ctgsen.o ctgsja.o ctgsna.o ctgsy2.o ctgsyl.o ctpcon.o \
    ctprfs.o ctptri.o \
    ctptrs.o ctrcon.o ctrevc.o ctrevc3.o ctrexc.o ctrrfs.o ctrsen.o ctrsna.o \
@@ -383,7 +385,8 @@ DLASRC = \
    dsytri_3.o dsytri_3x.o dsycon_3.o dsysv_rk.o \
    dlasyf_aa.o dsysv_aa.o dsytrf_aa.o dsytrs_aa.o \
    dsysv_aa_2stage.o dsytrf_aa_2stage.o dsytrs_aa_2stage.o \
-   dtbcon.o dtbrfs.o dtbtrs.o dtgevc.o dtgex2.o dtgexc.o dtgsen.o \
+   dtbcon.o dtbrfs.o dtbtrs.o dtgevc.o dtgevc3.o dtgex2.o dtgexc.o dtgsen.o \
+   dlal2s.o dlalhs.o dlalsl.o dlalsr.o dlau2s.o dlauhs.o idlanb.o idlapb.o \
    dtgsja.o dtgsna.o dtgsy2.o dtgsyl.o dtpcon.o dtprfs.o dtptri.o \
    dtptrs.o \
    dtrcon.o dtrevc.o dtrevc3.o dtrexc.o dtrrfs.o dtrsen.o dtrsna.o dtrsyl.o \
@@ -488,7 +491,8 @@ ZLASRC = \
    zsysv_aa_2stage.o zsytrf_aa_2stage.o zsytrs_aa_2stage.o \
    zsytf2_rk.o zsytrf_rk.o zsytrf_aa.o zsytrs_3.o \
    zsytri_3.o zsytri_3x.o zsycon_3.o zsysv_rk.o zsysv_aa.o \
-   ztbcon.o ztbrfs.o ztbtrs.o ztgevc.o ztgex2.o \
+   ztbcon.o ztbrfs.o ztbtrs.o ztgevc.o ztgevc3.o ztgex2.o \
+   zlalsl.o zlalsr.o izlanb.o izlapb.o \
    ztgexc.o ztgsen.o ztgsja.o ztgsna.o ztgsy2.o ztgsyl.o ztpcon.o \
    ztprfs.o ztptri.o \
    ztptrs.o ztrcon.o ztrevc.o ztrevc3.o ztrexc.o ztrrfs.o ztrsen.o ztrsna.o \
