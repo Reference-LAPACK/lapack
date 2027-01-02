@@ -219,7 +219,6 @@
          D( 1 ) = ABS( Z( 1 ) )
          DIFL( 1 ) = D( 1 )
          IF( ICOMPQ.EQ.1 ) THEN
-            DIFL( 2 ) = ONE
             DIFR( 1, 2 ) = ONE
          END IF
          RETURN
