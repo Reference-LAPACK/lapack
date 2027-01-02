@@ -170,6 +170,7 @@ add_eig_executable(test_cgges3_scaling test_cgges3_scaling.f90)
 add_eig_executable(test_cgghd3_initz_lwork test_cgghd3_initz_lwork.f90)
 add_eig_executable(test_cgesvj_emptsw test_cgesvj_emptsw.f90)
 add_eig_executable(test_csvd_range_boundaries test_csvd_range_boundaries.f90)
+add_eig_executable(test_ctrevc_left test_ctrevc_left.f90)
 endif()
 
 
@@ -207,4 +208,5 @@ add_eig_executable(test_zgges3_scaling test_zgges3_scaling.f90)
 add_eig_executable(test_zgghd3_initz_lwork test_zgghd3_initz_lwork.f90)
 add_eig_executable(test_zgesvj_emptsw test_zgesvj_emptsw.f90)
 add_eig_executable(test_zsvd_range_boundaries test_zsvd_range_boundaries.f90)
+add_eig_executable(test_ztrevc_left test_ztrevc_left.f90)
 endif()

@@ -242,6 +242,7 @@
 *     ..
 *     .. Local Scalars ..
       LOGICAL            ALLV, BOTHV, LEFTV, OVER, RIGHTV, SOMEV
+      CHARACTER          NORMIN
       INTEGER            I, II, IS, J, K, KI
       REAL               OVFL, REMAX, SCALE, SMIN, SMLNUM, ULP, UNFL
       COMPLEX            CDUM
@@ -331,10 +332,17 @@
 *
 *     Compute 1-norm of each column of strictly upper triangular
 *     part of T to control overflow in triangular solver.
+*     If one of them is so large that CLATRS may scale the matrix, let
+*     CLATRS compute the norms of each trailing block for the left
+*     eigenvectors.  A full column can be much larger than its part in
+*     the trailing block.
 *
+      NORMIN = 'Y'
       RWORK( 1 ) = ZERO
       DO 30 J = 2, N
          RWORK( J ) = SCASUM( J-1, T( 1, J ), 1 )
+         IF( RWORK( J ).GT.ONE / SMLNUM )
+     $      NORMIN = 'N'
    30 CONTINUE
 *
       IF( RIGHTV ) THEN
@@ -440,8 +448,8 @@
             IF( KI.LT.N ) THEN
                CALL CLATRS( 'Upper', 'Conjugate transpose',
      $                      'Non-unit',
-     $                      'Y', N-KI, T( KI+1, KI+1 ), LDT,
-     $                      WORK( KI+1 ), SCALE, RWORK, INFO )
+     $                      NORMIN, N-KI, T( KI+1, KI+1 ), LDT,
+     $                      WORK( KI+1 ), SCALE, RWORK( KI+1 ), INFO )
                WORK( KI ) = SCALE
             END IF
 *
