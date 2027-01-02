@@ -201,16 +201,17 @@
 *     .. Local Scalars ..
       INTEGER            IMAX, J, JJ, JMAX, JP, K, KK, KKW, KP,
      $                   KSTEP, KW
-      REAL               ABSAKK, ALPHA, COLMAX, R1, ROWMAX, T
+      REAL               ABSAKK, ALPHA, COLMAX, R1, ROWMAX, T, SFMIN
       COMPLEX            D11, D21, D22, Z
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
       INTEGER            ICAMAX
-      EXTERNAL           LSAME, ICAMAX
+      REAL               SLAMCH
+      EXTERNAL           ICAMAX, LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CCOPY, CGEMMTR, CGEMV, CLACGV, CSSCAL,
+      EXTERNAL           CCOPY, CGEMMTR, CGEMV, CLACGV, CSRSCL, CSSCAL,
      $                   CSWAP
 *     ..
 *     .. Intrinsic Functions ..
@@ -229,6 +230,10 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
       IF( LSAME( UPLO, 'U' ) ) THEN
 *
@@ -430,8 +435,15 @@
 *                  since that was ensured earlier in pivot search:
 *                  case A(k,k) = 0 falls into 2x2 pivot case(4))
 *
-                  R1 = ONE / REAL( A( K, K ) )
-                  CALL CSSCAL( K-1, R1, A( 1, K ), 1 )
+                  IF( ABS( REAL( A( K, K ) ) ).GE.SFMIN ) THEN
+                     R1 = ONE / REAL( A( K, K ) )
+                     CALL CSSCAL( K-1, R1, A( 1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow
+*
+                     CALL CSRSCL( K-1, REAL( A( K, K ) ), A( 1, K ), 1 )
+                  END IF
 *
 *                 (2) Conjugate column W(kw)
 *
@@ -777,8 +789,16 @@
 *                  since that was ensured earlier in pivot search:
 *                  case A(k,k) = 0 falls into 2x2 pivot case(4))
 *
-                  R1 = ONE / REAL( A( K, K ) )
-                  CALL CSSCAL( N-K, R1, A( K+1, K ), 1 )
+                  IF( ABS( REAL( A( K, K ) ) ).GE.SFMIN ) THEN
+                     R1 = ONE / REAL( A( K, K ) )
+                     CALL CSSCAL( N-K, R1, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow
+*
+                     CALL CSRSCL( N-K, REAL( A( K, K ) ), A( K+1, K ),
+     $                            1 )
+                  END IF
 *
 *                 (2) Conjugate column W(k)
 *

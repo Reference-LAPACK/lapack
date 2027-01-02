@@ -174,7 +174,8 @@
      $                   SDRVSY_RK, SDRVSY_AA, ILAVER, SCHKLQTP,
      $                   SCHKQRT, SCHKQRTP, SCHKLQT, SCHKTSQR,
      $                   SET_LAPACK_XERBLA, XER_REPLACE,
-     $                   SCHKSY_AA_2STAGE, SDRVSY_AA_2STAGE
+     $                   SCHKSY_AA_2STAGE, SDRVSY_AA_2STAGE,
+     $                   SDRVSY_SUBPIV
 *     ..
 *     .. Scalars in Common ..
       LOGICAL            LERR, OK
@@ -686,6 +687,7 @@
      $                   A( 1, 1 ), A( 1, 2 ), A( 1, 3 ), B( 1, 1 ),
      $                   B( 1, 2 ), B( 1, 3 ), WORK, RWORK, IWORK,
      $                   NOUT )
+            CALL SDRVSY_SUBPIV( PATH, THRESH, NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
          END IF
@@ -712,6 +714,7 @@
      $                        LDA, A( 1, 1 ), A( 1, 2 ), A( 1, 3 ),
      $                        B( 1, 1 ), B( 1, 2 ), B( 1, 3 ),
      $                        WORK, RWORK, IWORK, NOUT )
+            CALL SDRVSY_SUBPIV( PATH, THRESH, NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
          END IF
@@ -739,6 +742,7 @@
      $                      LDA, A( 1, 1 ), A( 1, 2 ), E, A( 1, 3 ),
      $                      B( 1, 1 ), B( 1, 2 ), B( 1, 3 ),
      $                      WORK, RWORK, IWORK, NOUT )
+            CALL SDRVSY_SUBPIV( PATH, THRESH, NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
          END IF
@@ -820,6 +824,7 @@
      $                   A( 1, 1 ), A( 1, 2 ), A( 1, 3 ), B( 1, 1 ),
      $                   B( 1, 2 ), B( 1, 3 ), WORK, RWORK, IWORK,
      $                   NOUT )
+            CALL SDRVSY_SUBPIV( PATH, THRESH, NOUT )
          ELSE
             WRITE( NOUT, FMT = 9988 )PATH
          END IF

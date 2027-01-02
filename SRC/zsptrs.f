@@ -135,16 +135,18 @@
       LOGICAL            UPPER
       INTEGER            J, K, KC, KP
       COMPLEX*16         AK, AKM1, AKM1K, BK, BKM1, DENOM
+      DOUBLE PRECISION   SCL, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           XERBLA, ZGEMV, ZGERU, ZSCAL, ZSWAP
+      EXTERNAL           XERBLA, ZDSCAL, ZGEMV, ZGERU, ZSCAL, ZSWAP
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, AIMAG, DBLE, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -168,6 +170,12 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = DLAMCH( 'S' )
+      SCL = DBLE( ONE ) / ( 2*SFMIN )
 *
       IF( UPPER ) THEN
 *
@@ -206,7 +214,17 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL ZSCAL( NRHS, ONE / AP( KC+K-1 ), B( K, 1 ), LDB )
+            AK = AP( KC+K-1 )
+            IF( MAX( ABS( DBLE( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+               CALL ZSCAL( NRHS, ONE / AK, B( K, 1 ), LDB )
+            ELSE
+*
+*              1/D(k) can overflow: scale D(k) and B up first
+*
+               CALL ZDSCAL( NRHS, SCL, B( K, 1 ), LDB )
+               CALL ZSCAL( NRHS, ONE / ( SCL*AK ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -339,7 +357,17 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL ZSCAL( NRHS, ONE / AP( KC ), B( K, 1 ), LDB )
+            AK = AP( KC )
+            IF( MAX( ABS( DBLE( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+               CALL ZSCAL( NRHS, ONE / AK, B( K, 1 ), LDB )
+            ELSE
+*
+*              1/D(k) can overflow: scale D(k) and B up first
+*
+               CALL ZDSCAL( NRHS, SCL, B( K, 1 ), LDB )
+               CALL ZSCAL( NRHS, ONE / ( SCL*AK ), B( K, 1 ), LDB )
+            END IF
             KC = KC + N - K + 1
             K = K + 1
          ELSE

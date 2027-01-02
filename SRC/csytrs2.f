@@ -152,17 +152,18 @@
       LOGICAL            UPPER
       INTEGER            I, IINFO, J, K, KP
       COMPLEX            AK, AKM1, AKM1K, BK, BKM1, DENOM
+      REAL               SCL, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CSCAL, CSYCONV, CSWAP, CTRSM,
-     $                   XERBLA
+      EXTERNAL           CSCAL, CSSCAL, CSWAP, CSYCONV, CTRSM, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, AIMAG, MAX, REAL
 *     ..
 *     .. Executable Statements ..
 *
@@ -188,6 +189,12 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = SLAMCH( 'S' )
+      SCL = REAL( ONE ) / ( 2*SFMIN )
 *
 *     Convert A
 *
@@ -226,7 +233,17 @@
          I=N
          DO WHILE ( I .GE. 1 )
             IF( IPIV(I) .GT. 0 ) THEN
-              CALL CSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              AK = A( I, I )
+              IF( MAX( ABS( REAL( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+                 CALL CSCAL( NRHS, ONE / AK, B( I, 1 ), LDB )
+              ELSE
+*
+*                1/D(k) can overflow: scale D(k) and B up first
+*
+                 CALL CSSCAL( NRHS, SCL, B( I, 1 ), LDB )
+                 CALL CSCAL( NRHS, ONE / ( SCL*AK ), B( I, 1 ), LDB )
+              END IF
             ELSEIF ( I .GT. 1) THEN
                IF ( IPIV(I-1) .EQ. IPIV(I) ) THEN
                   AKM1K = WORK(I)
@@ -303,7 +320,17 @@
          I=1
          DO WHILE ( I .LE. N )
             IF( IPIV(I) .GT. 0 ) THEN
-              CALL CSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              AK = A( I, I )
+              IF( MAX( ABS( REAL( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+                 CALL CSCAL( NRHS, ONE / AK, B( I, 1 ), LDB )
+              ELSE
+*
+*                1/D(k) can overflow: scale D(k) and B up first
+*
+                 CALL CSSCAL( NRHS, SCL, B( I, 1 ), LDB )
+                 CALL CSCAL( NRHS, ONE / ( SCL*AK ), B( I, 1 ), LDB )
+              END IF
             ELSE
                   AKM1K = WORK(I)
                   AKM1 = A( I, I ) / AKM1K

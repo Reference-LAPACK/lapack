@@ -183,18 +183,18 @@
       LOGICAL            UPPER
       INTEGER            I, IMAX, J, JMAX, K, KC, KK, KNC, KP, KPC,
      $                   KSTEP, KX, NPP
-      DOUBLE PRECISION   ABSAKK, ALPHA, COLMAX, D, D11, D22, R1, ROWMAX,
-     $                   TT
+      DOUBLE PRECISION   ABSAKK, ALPHA, COLMAX, D, D11, D22, R1,
+     $                   ROWMAX, TT, SFMIN
       COMPLEX*16         D12, D21, T, WK, WKM1, WKP1, ZDUM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME, DISNAN
       INTEGER            IZAMAX
-      DOUBLE PRECISION   DLAPY2
-      EXTERNAL           LSAME, IZAMAX, DLAPY2, DISNAN
+      DOUBLE PRECISION   DLAPY2, DLAMCH
+      EXTERNAL           DISNAN, DLAMCH, DLAPY2, IZAMAX, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           XERBLA, ZDSCAL, ZHPR, ZSWAP
+      EXTERNAL           XERBLA, ZDRSCL, ZDSCAL, ZHPR, ZSWAP
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, AIMAG, CMPLX, CONJG, DBLE, MAX, SQRT
@@ -224,6 +224,10 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -363,12 +367,22 @@
 *
 *              A := A - U(k)*D(k)*U(k)**H = A - W(k)*1/D(k)*W(k)**H
 *
-               R1 = ONE / DBLE( AP( KC+K-1 ) )
-               CALL ZHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
+               IF( ABS( DBLE( AP( KC+K-1 ) ) ).GE.SFMIN ) THEN
+                  R1 = ONE / DBLE( AP( KC+K-1 ) )
+                  CALL ZHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
 *
-*              Store U(k) in column k
+*                 Store U(k) in column k
 *
-               CALL ZDSCAL( K-1, R1, AP( KC ), 1 )
+                  CALL ZDSCAL( K-1, R1, AP( KC ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: store U(k) in column k by
+*                 ZDRSCL and use it for the rank-1 update
+*
+                  R1 = DBLE( AP( KC+K-1 ) )
+                  CALL ZDRSCL( K-1, R1, AP( KC ), 1 )
+                  CALL ZHPR( UPLO, K-1, -R1, AP( KC ), 1, AP )
+               END IF
             ELSE
 *
 *              2-by-2 pivot block D(k): columns k and k-1 now hold
@@ -572,13 +586,24 @@
 *
 *                 A := A - L(k)*D(k)*L(k)**H = A - W(k)*(1/D(k))*W(k)**H
 *
-                  R1 = ONE / DBLE( AP( KC ) )
-                  CALL ZHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
+                  IF( ABS( DBLE( AP( KC ) ) ).GE.SFMIN ) THEN
+                     R1 = ONE / DBLE( AP( KC ) )
+                     CALL ZHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
      $                       AP( KC+N-K+1 ) )
 *
-*                 Store L(k) in column K
+*                    Store L(k) in column k
 *
-                  CALL ZDSCAL( N-K, R1, AP( KC+1 ), 1 )
+                     CALL ZDSCAL( N-K, R1, AP( KC+1 ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: store L(k) in column k by
+*                    ZDRSCL and use it for the rank-1 update
+*
+                     R1 = DBLE( AP( KC ) )
+                     CALL ZDRSCL( N-K, R1, AP( KC+1 ), 1 )
+                     CALL ZHPR( UPLO, N-K, -R1, AP( KC+1 ), 1,
+     $                       AP( KC+N-K+1 ) )
+                  END IF
                END IF
             ELSE
 *

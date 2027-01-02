@@ -151,18 +151,18 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, IINFO, J, K, KP
-      REAL               AK, AKM1, AKM1K, BK, BKM1, DENOM
+      REAL               AK, AKM1, AKM1K, BK, BKM1, DENOM, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           SSCAL, SSYCONV, SSWAP, STRSM,
-     $                   XERBLA
+      EXTERNAL           SRSCL, SSCAL, SSWAP, SSYCONV, STRSM, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -188,6 +188,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
 *     Convert A
 *
@@ -226,7 +230,11 @@
          I=N
          DO WHILE ( I .GE. 1 )
             IF( IPIV(I) .GT. 0 ) THEN
-              CALL SSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              IF( ABS( A( I, I ) ).GE.SFMIN ) THEN
+                 CALL SSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              ELSE
+                 CALL SRSCL( NRHS, A( I, I ), B( I, 1 ), LDB )
+              END IF
             ELSEIF ( I .GT. 1) THEN
                IF ( IPIV(I-1) .EQ. IPIV(I) ) THEN
                   AKM1K = WORK(I)
@@ -303,7 +311,11 @@
          I=1
          DO WHILE ( I .LE. N )
             IF( IPIV(I) .GT. 0 ) THEN
-              CALL SSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              IF( ABS( A( I, I ) ).GE.SFMIN ) THEN
+                 CALL SSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+              ELSE
+                 CALL SRSCL( NRHS, A( I, I ), B( I, 1 ), LDB )
+              END IF
             ELSE
                   AKM1K = WORK(I)
                   AKM1 = A( I, I ) / AKM1K

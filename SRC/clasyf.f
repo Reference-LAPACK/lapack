@@ -201,16 +201,17 @@
 *     .. Local Scalars ..
       INTEGER            IMAX, J, JJ, JMAX, JP, K, KK, KKW, KP,
      $                   KSTEP, KW
-      REAL               ABSAKK, ALPHA, COLMAX, ROWMAX
+      REAL               ABSAKK, ALPHA, COLMAX, ROWMAX, SCL, SFMIN
       COMPLEX            D11, D21, D22, R1, T, Z
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
       INTEGER            ICAMAX
-      EXTERNAL           LSAME, ICAMAX
+      REAL               SLAMCH
+      EXTERNAL           ICAMAX, LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           CCOPY, CGEMMTR, CGEMV, CSCAL, CSWAP
+      EXTERNAL           CCOPY, CGEMMTR, CGEMV, CSCAL, CSSCAL, CSWAP
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, AIMAG, MAX, MIN, REAL, SQRT
@@ -228,6 +229,12 @@
 *     Initialize ALPHA for use in choosing pivot block size.
 *
       ALPHA = ( ONE+SQRT( SEVTEN ) ) / EIGHT
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = SLAMCH( 'S' )
+      SCL = ONE / ( 2*SFMIN )
 *
       IF( LSAME( UPLO, 'U' ) ) THEN
 *
@@ -389,8 +396,18 @@
 *                 A(1:k-1,k) := U(1:k-1,k) = W(1:k-1,kw)/D(k,k)
 *
                CALL CCOPY( K, W( 1, KW ), 1, A( 1, K ), 1 )
-               R1 = CONE / A( K, K )
-               CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+               IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                  R1 = CONE / A( K, K )
+                  CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+               ELSE
+*
+*                 1/D(k) can overflow: scale D(k) and column k up
+*                 first
+*
+                  CALL CSSCAL( K-1, SCL, A( 1, K ), 1 )
+                  R1 = CONE / ( SCL*A( K, K ) )
+                  CALL CSCAL( K-1, R1, A( 1, K ), 1 )
+               END IF
 *
             ELSE
 *
@@ -671,8 +688,18 @@
 *
                CALL CCOPY( N-K+1, W( K, K ), 1, A( K, K ), 1 )
                IF( K.LT.N ) THEN
-                  R1 = CONE / A( K, K )
-                  CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                  IF( CABS1( A( K, K ) ).GE.SFMIN ) THEN
+                     R1 = CONE / A( K, K )
+                     CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                  ELSE
+*
+*                    1/D(k) can overflow: scale D(k) and column k up
+*                    first
+*
+                     CALL CSSCAL( N-K, SCL, A( K+1, K ), 1 )
+                     R1 = CONE / ( SCL*A( K, K ) )
+                     CALL CSCAL( N-K, R1, A( K+1, K ), 1 )
+                  END IF
                END IF
 *
             ELSE

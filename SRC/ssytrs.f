@@ -139,17 +139,18 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            J, K, KP
-      REAL               AK, AKM1, AKM1K, BK, BKM1, DENOM
+      REAL               AK, AKM1, AKM1K, BK, BKM1, DENOM, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      REAL               SLAMCH
+      EXTERNAL           LSAME, SLAMCH
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           SGEMV, SGER, SSCAL, SSWAP, XERBLA
+      EXTERNAL           SGEMV, SGER, SRSCL, SSCAL, SSWAP, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          MAX
+      INTRINSIC          ABS, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -175,6 +176,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = SLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -211,7 +216,11 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL SSCAL( NRHS, ONE / A( K, K ), B( K, 1 ), LDB )
+            IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+               CALL SSCAL( NRHS, ONE / A( K, K ), B( K, 1 ), LDB )
+            ELSE
+               CALL SRSCL( NRHS, A( K, K ), B( K, 1 ), LDB )
+            END IF
             K = K - 1
          ELSE
 *
@@ -339,7 +348,11 @@
 *
 *           Multiply by the inverse of the diagonal block.
 *
-            CALL SSCAL( NRHS, ONE / A( K, K ), B( K, 1 ), LDB )
+            IF( ABS( A( K, K ) ).GE.SFMIN ) THEN
+               CALL SSCAL( NRHS, ONE / A( K, K ), B( K, 1 ), LDB )
+            ELSE
+               CALL SRSCL( NRHS, A( K, K ), B( K, 1 ), LDB )
+            END IF
             K = K + 1
          ELSE
 *

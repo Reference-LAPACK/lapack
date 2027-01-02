@@ -184,15 +184,16 @@
 *     .. Local Scalars ..
       LOGICAL            UPPER
       INTEGER            I, J, K, KP
-      DOUBLE PRECISION   S
+      DOUBLE PRECISION   S, SFMIN
       COMPLEX*16         AK, AKM1, AKM1K, BK, BKM1, DENOM
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           ZDSCAL, ZSWAP, ZTRSM, XERBLA
+      EXTERNAL           XERBLA, ZDRSCL, ZDSCAL, ZSWAP, ZTRSM
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, CONJG, DBLE, MAX
@@ -221,6 +222,10 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum
+*
+      SFMIN = DLAMCH( 'S' )
 *
       IF( UPPER ) THEN
 *
@@ -254,8 +259,12 @@
          I = N
          DO WHILE ( I.GE.1 )
             IF( IPIV( I ).GT.0 ) THEN
-               S = DBLE( ONE ) / DBLE( A( I, I ) )
-               CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+               IF( ABS( DBLE( A( I, I ) ) ).GE.SFMIN ) THEN
+                  S = DBLE( ONE ) / DBLE( A( I, I ) )
+                  CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+               ELSE
+                  CALL ZDRSCL( NRHS, DBLE( A( I, I ) ), B( I, 1 ), LDB )
+               END IF
             ELSE IF ( I.GT.1 ) THEN
                AKM1K = E( I )
                AKM1 = A( I-1, I-1 ) / AKM1K
@@ -324,8 +333,12 @@
          I = 1
          DO WHILE ( I.LE.N )
             IF( IPIV( I ).GT.0 ) THEN
-               S = DBLE( ONE ) / DBLE( A( I, I ) )
-               CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+               IF( ABS( DBLE( A( I, I ) ) ).GE.SFMIN ) THEN
+                  S = DBLE( ONE ) / DBLE( A( I, I ) )
+                  CALL ZDSCAL( NRHS, S, B( I, 1 ), LDB )
+               ELSE
+                  CALL ZDRSCL( NRHS, DBLE( A( I, I ) ), B( I, 1 ), LDB )
+               END IF
             ELSE IF( I.LT.N ) THEN
                AKM1K = E( I )
                AKM1 = A( I, I ) / CONJG( AKM1K )

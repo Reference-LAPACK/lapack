@@ -185,16 +185,18 @@
       LOGICAL            UPPER
       INTEGER            I, J, K, KP
       COMPLEX*16         AK, AKM1, AKM1K, BK, BKM1, DENOM
+      DOUBLE PRECISION   SCL, SFMIN
 *     ..
 *     .. External Functions ..
       LOGICAL            LSAME
-      EXTERNAL           LSAME
+      DOUBLE PRECISION   DLAMCH
+      EXTERNAL           DLAMCH, LSAME
 *     ..
 *     .. External Subroutines ..
-      EXTERNAL           ZSCAL, ZSWAP, ZTRSM, XERBLA
+      EXTERNAL           XERBLA, ZDSCAL, ZSCAL, ZSWAP, ZTRSM
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          ABS, MAX
+      INTRINSIC          ABS, AIMAG, DBLE, MAX
 *     ..
 *     .. Executable Statements ..
 *
@@ -220,6 +222,12 @@
 *
       IF( N.EQ.0 .OR. NRHS.EQ.0 )
      $   RETURN
+*
+*     Compute machine safe minimum and the scale factor for pivots
+*     below it
+*
+      SFMIN = DLAMCH( 'S' )
+      SCL = DBLE( ONE ) / ( 2*SFMIN )
 *
       IF( UPPER ) THEN
 *
@@ -253,7 +261,17 @@
          I = N
          DO WHILE ( I.GE.1 )
             IF( IPIV( I ).GT.0 ) THEN
-               CALL ZSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               AK = A( I, I )
+               IF( MAX( ABS( DBLE( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+                  CALL ZSCAL( NRHS, ONE / AK, B( I, 1 ), LDB )
+               ELSE
+*
+*                 1/D(k) can overflow: scale D(k) and B up first
+*
+                  CALL ZDSCAL( NRHS, SCL, B( I, 1 ), LDB )
+                  CALL ZSCAL( NRHS, ONE / ( SCL*AK ), B( I, 1 ), LDB )
+               END IF
             ELSE IF ( I.GT.1 ) THEN
                AKM1K = E( I )
                AKM1 = A( I-1, I-1 ) / AKM1K
@@ -322,7 +340,17 @@
          I = 1
          DO WHILE ( I.LE.N )
             IF( IPIV( I ).GT.0 ) THEN
-               CALL ZSCAL( NRHS, ONE / A( I, I ), B( I, 1 ), LDB )
+               AK = A( I, I )
+               IF( MAX( ABS( DBLE( AK ) ), ABS( AIMAG( AK ) ) ).GE.
+     $          SFMIN ) THEN
+                  CALL ZSCAL( NRHS, ONE / AK, B( I, 1 ), LDB )
+               ELSE
+*
+*                 1/D(k) can overflow: scale D(k) and B up first
+*
+                  CALL ZDSCAL( NRHS, SCL, B( I, 1 ), LDB )
+                  CALL ZSCAL( NRHS, ONE / ( SCL*AK ), B( I, 1 ), LDB )
+               END IF
             ELSE IF( I.LT.N ) THEN
                AKM1K = E( I )
                AKM1 = A( I, I ) / AKM1K
