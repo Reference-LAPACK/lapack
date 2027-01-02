@@ -521,7 +521,7 @@
 *
          KEND = I - 1
          I = INFQR + 1
-         IF( I.EQ.NS ) THEN
+         IF( I.GE.NS ) THEN
             K = I + 1
          ELSE IF( T( I+1, I ).EQ.ZERO ) THEN
             K = I + 1
