@@ -71,7 +71,7 @@
 *     .. Local Scalars ..
       INTEGER            I, IHI, IHIIN, ILO, ILOIN, INFO, J, KNT, N,
      $                   NINFO
-      REAL               ANORM, BNORM, EPS, RMAX, VMAX
+      REAL               ANORM, BNORM, EPS, LOGRDX, RADIX, RMAX, VMAX
 *     ..
 *     .. Local Arrays ..
       INTEGER            LMAX( 5 )
@@ -87,18 +87,21 @@
       EXTERNAL           SGGBAL
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          ABS, MAX
+      INTRINSIC          ABS, LOG, MAX, NINT
 *     ..
 *     .. Executable Statements ..
 *
       LMAX( 1 ) = 0
       LMAX( 2 ) = 0
       LMAX( 3 ) = 0
+      LMAX( 4 ) = 0
       NINFO = 0
       KNT = 0
       RMAX = ZERO
 *
       EPS = SLAMCH( 'Precision' )
+      RADIX = SLAMCH( 'Base' )
+      LOGRDX = LOG( RADIX )
 *
    10 CONTINUE
 *
@@ -157,6 +160,21 @@
 *
       VMAX = VMAX / ( EPS*MAX( ANORM, BNORM ) )
 *
+*     Scaling by a power of the radix moves only the exponent, so the
+*     balancing it applies can be undone exactly. Outside ILO..IHI these
+*     arrays hold permutation indices rather than scale factors.
+*
+      DO 85 I = ILO, IHI
+         IF( LSCALE( I ).NE.RADIX**NINT( LOG( LSCALE( I ) ) / LOGRDX )
+     $       .OR. RSCALE( I ).NE.
+     $       RADIX**NINT( LOG( RSCALE( I ) ) / LOGRDX ) ) THEN
+            NINFO = NINFO + 1
+            LMAX( 4 ) = KNT
+            GO TO 86
+         END IF
+   85 CONTINUE
+   86 CONTINUE
+*
       IF( VMAX.GT.RMAX ) THEN
          LMAX( 3 ) = KNT
          RMAX = VMAX
@@ -175,6 +193,9 @@
  9997 FORMAT( 1X, 'example number where info is not zero  = ', I4 )
       WRITE( NOUT, FMT = 9996 )LMAX( 2 )
  9996 FORMAT( 1X, 'example number where ILO or IHI wrong  = ', I4 )
+      WRITE( NOUT, FMT = 9992 )LMAX( 4 )
+ 9992 FORMAT( 1X, 'example number with a scale factor that is not a ',
+     $      'power of the radix = ', I4 )
       WRITE( NOUT, FMT = 9995 )LMAX( 3 )
  9995 FORMAT( 1X, 'example number having largest error    = ', I4 )
       WRITE( NOUT, FMT = 9994 )NINFO

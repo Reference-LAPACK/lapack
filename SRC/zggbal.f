@@ -193,7 +193,7 @@
       DOUBLE PRECISION   ZERO, HALF, ONE
       PARAMETER          ( ZERO = 0.0D+0, HALF = 0.5D+0, ONE = 1.0D+0 )
       DOUBLE PRECISION   THREE, SCLFAC
-      PARAMETER          ( THREE = 3.0D+0, SCLFAC = 1.0D+1 )
+      PARAMETER          ( THREE = 3.0D+0, SCLFAC = 2.0D+0 )
       COMPLEX*16         CZERO
       PARAMETER          ( CZERO = ( 0.0D+0, 0.0D+0 ) )
 *     ..
