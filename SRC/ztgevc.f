@@ -487,8 +487,8 @@
 *                 (Scale if necessary)
 *
                   TEMP = ONE / XMAX
-                  IF( ACOEFA*RWORK( J )+BCOEFA*RWORK( N+J ).GT.BIGNUM*
-     $                TEMP ) THEN
+                  IF( MAX( RWORK( J ), RWORK( N+J ), ACOEFA*RWORK( J )+
+     $                BCOEFA*RWORK( N+J ) ).GT.BIGNUM*TEMP ) THEN
                      DO 70 JR = JE, J - 1
                         WORK( JR ) = TEMP*WORK( JR )
    70                CONTINUE
@@ -675,8 +675,8 @@
 *
                      IF( CABS1( WORK( J ) ).GT.ONE ) THEN
                         TEMP = ONE / CABS1( WORK( J ) )
-                        IF( ACOEFA*RWORK( J )+BCOEFA*RWORK( N+J ).GE.
-     $                      BIGNUM*TEMP ) THEN
+                        IF( MAX( ACOEFA, BCOEFA, ACOEFA*RWORK( J )+
+     $                      BCOEFA*RWORK( N+J ) ).GE.BIGNUM*TEMP ) THEN
                            DO 190 JR = 1, JE
                               WORK( JR ) = TEMP*WORK( JR )
   190                      CONTINUE

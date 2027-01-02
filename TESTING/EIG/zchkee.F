@@ -122,7 +122,7 @@
 *> ZGG             26     ZCHKGG (routines)
 *> ZGS             26     ZDRGES
 *> ZGX              5     ZDRGSX
-*> ZGV             26     ZDRGEV
+*> ZGV             30     ZDRGEV
 *> ZXV              2     ZDRGVX
 *> ZSG             21     ZDRVSG
 *> ZHB             15     ZCHKHB
@@ -2308,7 +2308,7 @@
 *              ZGGEV (Eigenvalue/vector form)
 *        -------------------------------------------------
 *
-         MAXTYP = 26
+         MAXTYP = 30
          NTYPES = MIN( MAXTYP, NTYPES )
          IF( NTYPES.LE.0 ) THEN
             WRITE( NOUT, FMT = 9990 )C3
