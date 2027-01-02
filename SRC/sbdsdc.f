@@ -43,6 +43,27 @@
 *> respectively. SBDSDC can be used to compute all singular values,
 *> and optionally, singular vectors or singular vectors in compact form.
 *>
+*> The accuracy of small singular values depends on COMPQ. Let EPS be the
+*> relative machine precision and NORM the largest singular value.
+*> If COMPQ = 'N', each one has a high relative accuracy.
+*> If COMPQ = 'I', the relative error of each one is expected to be at
+*> most a modest multiple of SQRT( EPS ). Divide and conquer has an error
+*> of about EPS times the norm of the matrix in each singular value. So
+*> it is only applied to diagonal blocks of B whose smallest singular
+*> value is at least about SQRT( EPS ) times their norm. Where needed,
+*> zero-shift QR sweeps, which keep relative accuracy, separate such
+*> blocks first, and SLASDQ solves a block that they do not separate.
+*> So if there are singular values below about SQRT( EPS )*NORM, QR
+*> iteration is used for a part of B or for all of it, and this can take
+*> several times longer than divide and conquer alone.
+*> If COMPQ = 'P', the error of each one is about EPS*NORM. So those below
+*> this can be quite different, without any correct digit.
+*> Values so small that the square of their ratio to NORM underflows, or
+*> that are below the underflow threshold themselves, can be less
+*> accurate. If COMPQ = 'I' or 'P' and N is at most SMLSIZ (see Q,
+*> usually 25), B is not scaled, and each value can have a further error
+*> of about 6*N**2 times the underflow threshold.
+*>
 *> The code currently calls SLASDQ if singular values only are desired.
 *> However, it can be slightly modified to compute singular values
 *> using the divide and conquer method.
@@ -173,7 +194,8 @@
 *>                INFO = -4 or -5 if D or E contains a NaN or an
 *>                infinity; XERBLA is not called in that case.
 *>          > 0:  The algorithm failed to compute a singular value.
-*>                The update process of divide and conquer failed.
+*>                The update process of divide and conquer failed, or
+*>                SLASDQ did not converge.
 *> \endverbatim
 *
 *  Authors:
@@ -220,27 +242,37 @@
 *     .. Parameters ..
       REAL               ZERO, ONE, TWO
       PARAMETER          ( ZERO = 0.0E+0, ONE = 1.0E+0, TWO = 2.0E+0 )
+*
+*     NB is the number of columns of U and rows of VT to which the
+*     rotations of the QR sweeps are applied at a time.
+*
+      INTEGER            NB
+      PARAMETER          ( NB = 64 )
 *     ..
 *     .. Local Scalars ..
+      LOGICAL            DONE
       INTEGER            DIFL, DIFR, GIVCOL, GIVNUM, GIVPTR, I, IC,
      $                   ICOMPQ, IERR, II, IS, IU, IUPLO, IVT, J, K, KK,
      $                   MLVL, NM1, NSIZE, PERM, POLES, QSTART, SMLSIZ,
      $                   SMLSZP, SQRE, START, WSTART, Z
+      INTEGER            ICOPY, ISPLIT, IW, L, MAXSWP, NSWP
       REAL               CS, EPS, ORGNRM, P, R, SN
 *     ..
 *     .. External Functions ..
       LOGICAL            SISNAN, LSAME
       INTEGER            ILAENV
-      REAL               SLAMCH, SLANGE, SLANST
-      EXTERNAL           SLAMCH, SLANGE, SLANST, ILAENV, LSAME, SISNAN
+      REAL               SASUM, SLAMCH, SLANGE, SLANST
+      EXTERNAL           SASUM, SLAMCH, SLANGE, SLANST, ILAENV, LSAME,
+     $                   SISNAN
 *     ..
 *     .. External Subroutines ..
       EXTERNAL           SCOPY, SLARTG, SLASCL, SLASD0, SLASDA,
-     $                   SLASDQ,
+     $                   SLASDQ, SLASDZ,
      $                   SLASET, SLASR, SSWAP, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
-      INTRINSIC          REAL, ABS, INT, LOG, MAX, SIGN
+      INTRINSIC          REAL, ABS, HUGE, INT, LOG, MAX, MIN, SIGN,
+     $                   SQRT
 *     ..
 *     .. Executable Statements ..
 *
@@ -392,6 +424,147 @@
       CALL SLASCL( 'G', 0, 0, ORGNRM, ONE, N, 1, D, N, IERR )
       CALL SLASCL( 'G', 0, 0, ORGNRM, ONE, NM1, 1, E, NM1, IERR )
 *
+      IF( ICOMPQ.EQ.2 ) THEN
+*
+*        Split B into blocks for which divide and conquer finds small
+*        singular values accurately, by zero-shift QR sweeps if needed.
+*        WORK has no space for their rotations next to the workspace of
+*        SLASD0. So keep a copy of B, behind the rotations from above, to
+*        compute them again. How B is split is kept behind the copy.
+*
+         ICOPY = 2*N - 1
+         ISPLIT = ICOPY + 2*N - 1
+         IW = ISPLIT + 4*N
+         CALL SCOPY( N, D, 1, WORK( ICOPY ), 1 )
+         CALL SCOPY( NM1, E, 1, WORK( ICOPY+N ), 1 )
+         CALL SLASET( 'A', N, 4, ZERO, ZERO, WORK( ISPLIT ), N )
+         WORK( ISPLIT+2*N-1 ) = ONE
+         IF( ABS( D( 1 ) ).LT.ABS( D( N ) ) )
+     $      WORK( ISPLIT+2*N-1 ) = -ONE
+*
+*        The rotations of all sweeps must fit into WORK, and their
+*        indices into an INTEGER.
+*
+         MAXSWP = MIN( ( 3*N-4 ) / 8, HUGE( N ) / N / 8 - 1 )
+         NSWP = 0
+   12    CONTINUE
+         CALL SLASDZ( 'S', NSWP+1, SMLSIZ, N, D, E, WORK( ISPLIT ),
+     $                WORK( IW ), DONE )
+         IF( .NOT.DONE .AND. NSWP.LT.MAXSWP ) THEN
+            NSWP = NSWP + 1
+            CALL SLASDZ( 'Q', NSWP, SMLSIZ, N, D, E, WORK( ISPLIT ),
+     $                   WORK( IW ), DONE )
+            GO TO 12
+         END IF
+*
+*        If B as a whole can be left to SLASD0, do this below.
+*
+         IF( DONE .AND. SASUM( NM1, WORK( ISPLIT ), 1 ).EQ.ZERO )
+     $      GO TO 19
+*
+*        Where the rotations of the sweeps fill in U and VT, a tiny
+*        number in place of zero avoids slow arithmetic with denormals.
+*        U and VT stay exactly zero between blocks that were separate
+*        before the first sweep.
+*
+         P = SQRT( SLAMCH( 'Safe minimum' ) )
+         START = 1
+         DO 13 I = 1, N
+            IF( I.LT.N .AND. WORK( ISPLIT+I-1 ).NE.ONE )
+     $         GO TO 13
+            NSIZE = I - START + 1
+            IF( WORK( ISPLIT+3*N+I-1 ).NE.ONE ) THEN
+               CALL SLASET( 'A', NSIZE, NSIZE, P, ONE,
+     $                      U( START, START ), LDU )
+               CALL SLASET( 'A', NSIZE, NSIZE, P, ONE,
+     $                      VT( START, START ), LDVT )
+            END IF
+            START = I + 1
+   13    CONTINUE
+*
+*        Solve each block, scaled by its own norm. Use SLASDQ for a small
+*        one and for one that the sweeps did not separate.
+*
+         START = 1
+         DO 14 I = 1, N
+            IF( I.LT.N .AND. WORK( ISPLIT+I-1 ).EQ.ZERO )
+     $         GO TO 14
+            NSIZE = I - START + 1
+            IF( NSIZE.EQ.1 ) THEN
+               U( I, I ) = SIGN( ONE, D( I ) )
+               D( I ) = ABS( D( I ) )
+            ELSE
+               P = SLANST( 'M', NSIZE, D( START ), E( START ) )
+               CALL SLASCL( 'G', 0, 0, P, ONE, NSIZE, 1, D( START ),
+     $                      NSIZE, IERR )
+               CALL SLASCL( 'G', 0, 0, P, ONE, NSIZE-1, 1, E( START ),
+     $                      NSIZE-1, IERR )
+               IF( NSIZE.LE.SMLSIZ .OR.
+     $             WORK( ISPLIT+3*N+I-1 ).EQ.ZERO ) THEN
+                  CALL SLASDQ( 'U', 0, NSIZE, NSIZE, NSIZE, 0,
+     $                         D( START ), E( START ),
+     $                         VT( START, START ), LDVT,
+     $                         U( START, START ), LDU,
+     $                         U( START, START ), LDU,
+     $                         WORK( IW ), INFO )
+               ELSE
+*
+*                 This is never B as a whole. So WORK is large enough.
+*
+                  CALL SLASD0( NSIZE, 0, D( START ), E( START ),
+     $                         U( START, START ), LDU,
+     $                         VT( START, START ), LDVT, SMLSIZ, IWORK,
+     $                         WORK( IW ), INFO )
+               END IF
+               IF( INFO.NE.0 )
+     $            RETURN
+               CALL SLASCL( 'G', 0, 0, ONE, P, NSIZE, 1, D( START ),
+     $                      NSIZE, IERR )
+            END IF
+            START = I + 1
+   14    CONTINUE
+*
+*        Compute the rotations of the sweeps again and apply them to the
+*        parts of U and VT that belong to a block before the first sweep.
+*
+         IF( NSWP.GT.0 ) THEN
+            DO 15 J = 1, NSWP
+               CALL SLASDZ( 'Q', J, SMLSIZ, N, WORK( ICOPY ),
+     $                      WORK( ICOPY+N ), WORK( ISPLIT ),
+     $                      WORK( IW+8*N*( J-1 ) ), DONE )
+   15       CONTINUE
+            START = 1
+            DO 18 I = 1, N
+               IF( I.LT.N .AND. WORK( ISPLIT+I-1 ).NE.ONE )
+     $            GO TO 18
+               NSIZE = I - START + 1
+               IF( WORK( ISPLIT+3*N+I-1 ).NE.ONE ) THEN
+                  DO 17 L = START, I, NB
+                     K = MIN( NB, I-L+1 )
+                     DO 16 J = NSWP, 1, -1
+                        II = IW + 8*N*( J-1 ) + START - 1
+                        CALL SLASR( 'L', 'V', 'B', NSIZE, K,
+     $                              WORK( II ), WORK( II+N ),
+     $                              U( START, L ), LDU )
+                        CALL SLASR( 'L', 'V', 'F', NSIZE, K,
+     $                              WORK( II+4*N ), WORK( II+5*N ),
+     $                              U( START, L ), LDU )
+                        CALL SLASR( 'R', 'V', 'B', K, NSIZE,
+     $                              WORK( II+2*N ), WORK( II+3*N ),
+     $                              VT( L, START ), LDVT )
+                        CALL SLASR( 'R', 'V', 'F', K, NSIZE,
+     $                              WORK( II+6*N ), WORK( II+7*N ),
+     $                              VT( L, START ), LDVT )
+   16                CONTINUE
+   17             CONTINUE
+               END IF
+               START = I + 1
+   18       CONTINUE
+         END IF
+         GO TO 35
+      END IF
+   19 CONTINUE
+*
       EPS = SLAMCH( 'Epsilon' )
 *
       MLVL = INT( LOG( REAL( N ) / REAL( SMLSIZ+1 ) ) / LOG( TWO ) ) + 1
@@ -483,6 +656,7 @@
 *
 *     Unscale
 *
+   35 CONTINUE
       CALL SLASCL( 'G', 0, 0, ONE, ORGNRM, N, 1, D, N, IERR )
    40 CONTINUE
 *

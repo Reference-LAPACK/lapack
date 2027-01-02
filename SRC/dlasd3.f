@@ -247,7 +247,7 @@
 *     ..
 *     .. External Subroutines ..
       EXTERNAL           DCOPY, DGEMM, DLACPY, DLASCL, DLASD4,
-     $                   XERBLA
+     $                   DLASET, XERBLA
 *     ..
 *     .. Intrinsic Functions ..
       INTRINSIC          ABS, SIGN, SQRT
@@ -390,9 +390,13 @@
       CALL DCOPY( K, Q( 1, 1 ), LDQ, U( NLP1, 1 ), LDU )
       KTEMP = 2 + CTOT( 1 )
       CTEMP = CTOT( 2 ) + CTOT( 3 )
-      CALL DGEMM( 'N', 'N', NR, K, CTEMP, ONE, U2( NLP2, KTEMP ),
-     $            LDU2,
-     $            Q( KTEMP, 1 ), LDQ, ZERO, U( NLP2, 1 ), LDU )
+      IF( CTEMP.GT.0 ) THEN
+         CALL DGEMM( 'N', 'N', NR, K, CTEMP, ONE, U2( NLP2, KTEMP ),
+     $               LDU2,
+     $               Q( KTEMP, 1 ), LDQ, ZERO, U( NLP2, 1 ), LDU )
+      ELSE
+         CALL DLASET( 'A', NR, K, ZERO, ZERO, U( NLP2, 1 ), LDU )
+      END IF
 *
 *     Generate the right singular vectors.
 *
@@ -418,7 +422,7 @@
       CALL DGEMM( 'N', 'N', K, NLP1, KTEMP, ONE, Q( 1, 1 ), LDQ,
      $            VT2( 1, 1 ), LDVT2, ZERO, VT( 1, 1 ), LDVT )
       KTEMP = 2 + CTOT( 1 ) + CTOT( 2 )
-      IF( KTEMP.LE.LDVT2 )
+      IF( CTOT( 3 ).GT.0 )
      $   CALL DGEMM( 'N', 'N', K, NLP1, CTOT( 3 ), ONE, Q( 1,
      $               KTEMP ),
      $               LDQ, VT2( KTEMP, 1 ), LDVT2, ONE, VT( 1, 1 ),

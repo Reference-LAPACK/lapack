@@ -161,6 +161,12 @@ add_eig_executable(test_sgges3_scaling test_sgges3_scaling.f90)
 add_eig_executable(test_sgghd3_initz_lwork test_sgghd3_initz_lwork.f90)
 add_eig_executable(test_sgesvj_emptsw test_sgesvj_emptsw.f90)
 add_eig_executable(test_ssvd_range_boundaries test_ssvd_range_boundaries.f90)
+add_eig_executable(test_sgesdd_small_values test_sgesdd_small_values.f90)
+add_eig_executable(test_sbdsdc_small_values test_sbdsdc_small_values.f90)
+# SLASDZ is compiled into the program, as a LAPACK library that the user
+# supplies can lack it.
+add_eig_executable(test_slasdz_threshold test_slasdz_threshold.f90
+  ${LAPACK_SOURCE_DIR}/SRC/slasdz.f)
 endif()
 
 if(BUILD_COMPLEX)
@@ -170,6 +176,7 @@ add_eig_executable(test_cgges3_scaling test_cgges3_scaling.f90)
 add_eig_executable(test_cgghd3_initz_lwork test_cgghd3_initz_lwork.f90)
 add_eig_executable(test_cgesvj_emptsw test_cgesvj_emptsw.f90)
 add_eig_executable(test_csvd_range_boundaries test_csvd_range_boundaries.f90)
+add_eig_executable(test_cgesdd_small_values test_cgesdd_small_values.f90)
 endif()
 
 
@@ -197,6 +204,12 @@ add_eig_executable(test_dgges3_scaling test_dgges3_scaling.f90)
 add_eig_executable(test_dgghd3_initz_lwork test_dgghd3_initz_lwork.f90)
 add_eig_executable(test_dgesvj_emptsw test_dgesvj_emptsw.f90)
 add_eig_executable(test_dsvd_range_boundaries test_dsvd_range_boundaries.f90)
+add_eig_executable(test_dgesdd_small_values test_dgesdd_small_values.f90)
+add_eig_executable(test_dbdsdc_small_values test_dbdsdc_small_values.f90)
+# DLASDZ is compiled into the program, as a LAPACK library that the user
+# supplies can lack it.
+add_eig_executable(test_dlasdz_threshold test_dlasdz_threshold.f90
+  ${LAPACK_SOURCE_DIR}/SRC/dlasdz.f)
 endif()
 
 if(BUILD_COMPLEX16)
@@ -207,4 +220,5 @@ add_eig_executable(test_zgges3_scaling test_zgges3_scaling.f90)
 add_eig_executable(test_zgghd3_initz_lwork test_zgghd3_initz_lwork.f90)
 add_eig_executable(test_zgesvj_emptsw test_zgesvj_emptsw.f90)
 add_eig_executable(test_zsvd_range_boundaries test_zsvd_range_boundaries.f90)
+add_eig_executable(test_zgesdd_small_values test_zgesdd_small_values.f90)
 endif()

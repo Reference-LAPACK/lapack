@@ -56,7 +56,7 @@ set(SCLAUX
    slarrk.f slarrr.f slaneg.f
    slartg.f90 slaruv.f slas2.f  slascl.f
    slasd0.f slasd1.f slasd2.f slasd3.f slasd4.f slasd5.f slasd6.f
-   slasd7.f slasd8.f slasda.f slasdq.f slasdt.f
+   slasd7.f slasd8.f slasda.f slasdq.f slasdt.f slasdz.f
    slaset.f slasq1.f slasq2.f slasq3.f slasq4.f slasq5.f slasq6.f
    slasr.f  slasrt.f slassq.f90 slasv2.f spttrf.f sstebz.f sstedc.f
    sstein.f ssteqr.f ssterf.f sstevx.f sstebr.f
@@ -79,7 +79,7 @@ set(DZLAUX
    dlarrk.f dlarrr.f dlaneg.f
    dlartg.f90 dlaruv.f dlas2.f  dlascl.f
    dlasd0.f dlasd1.f dlasd2.f dlasd3.f dlasd4.f dlasd5.f dlasd6.f
-   dlasd7.f dlasd8.f dlasda.f dlasdq.f dlasdt.f
+   dlasd7.f dlasd8.f dlasda.f dlasdq.f dlasdt.f dlasdz.f
    dlaset.f dlasq1.f dlasq2.f dlasq3.f dlasq4.f dlasq5.f dlasq6.f
    dlasr.f  dlasrt.f dlassq.f90 dlasv2.f dlaisnan.f
    dpttrf.f
