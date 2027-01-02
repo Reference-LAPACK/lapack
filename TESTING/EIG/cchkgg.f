@@ -561,7 +561,7 @@
 *     ..
 *     .. External Subroutines ..
       EXTERNAL           CGEQR2, CGET51, CGET52, CGGHRD, CHGEQZ, CLACPY,
-     $                   CLARFG, CLASET, CLATM4, CTGEVC, CUNM2R, SLASUM,
+     $                   CLARFG, CLASET, CLATM4, CTGEVC, CTGEVC3, CUNM2R, SLASUM,
      $                   XER_REPLACE
 *     ..
 *     .. Intrinsic Functions ..
@@ -1006,6 +1006,46 @@
      $            DUMMA( 2 ), N, JTYPE, IOLDSD
             END IF
 *
+            I1 = N / 2
+            DO J = 1, I1
+               LLWORK( J ) = .TRUE.
+            END DO
+            DO J = I1 + 1, N
+               LLWORK( J ) = .FALSE.
+            END DO
+            CALL CTGEVC3( 'L', 'S', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, EVECTL, LDU, CDUMMA, LDU,
+     $                    N, IN, WORK, LWORK, IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(L,S1)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            I1 = IN
+            DO J = 1, I1
+               LLWORK( J ) = .FALSE.
+            END DO
+            DO J = I1 + 1, N
+               LLWORK( J ) = .TRUE.
+            END DO
+            CALL CTGEVC3( 'L', 'S', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, EVECTL( 1, I1+1 ), LDU,
+     $                    CDUMMA, LDU, N, IN, WORK, LWORK, IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(L,S2)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            CALL CGET52( .TRUE., N, S1, LDA, P1, LDA, EVECTL, LDU,
+     $                   ALPHA1, BETA1, WORK, RWORK, DUMMA( 1 ) )
+            RESULT( 9 ) = MAX( RESULT( 9 ), DUMMA( 1 ) )
+            IF( DUMMA( 2 ).GT.THRSHN ) THEN
+               WRITE( NOUNIT, FMT = 9998 )'Left', 'CTGEVC3(HOWMNY=S)',
+     $            DUMMA( 2 ), N, JTYPE, IOLDSD
+            END IF
+*
 *           10: Compute the left eigenvector Matrix with
 *               back transforming:
 *
@@ -1026,6 +1066,24 @@
             RESULT( 10 ) = DUMMA( 1 )
             IF( DUMMA( 2 ).GT.THRSHN ) THEN
                WRITE( NOUNIT, FMT = 9998 )'Left', 'CTGEVC(HOWMNY=B)',
+     $            DUMMA( 2 ), N, JTYPE, IOLDSD
+            END IF
+*
+            CALL CLACPY( 'F', N, N, Q, LDU, EVECTL, LDU )
+            CALL CTGEVC3( 'L', 'B', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, EVECTL, LDU, CDUMMA, LDU,
+     $                    N, IN, WORK, LWORK, IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(L,B)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            CALL CGET52( .TRUE., N, H, LDA, T, LDA, EVECTL, LDU,
+     $                   ALPHA1, BETA1, WORK, RWORK, DUMMA( 1 ) )
+            RESULT( 10 ) = MAX( RESULT( 10 ), DUMMA( 1 ) )
+            IF( DUMMA( 2 ).GT.THRSHN ) THEN
+               WRITE( NOUNIT, FMT = 9998 )'Left', 'CTGEVC3(HOWMNY=B)',
      $            DUMMA( 2 ), N, JTYPE, IOLDSD
             END IF
 *
@@ -1081,6 +1139,47 @@
      $            DUMMA( 2 ), N, JTYPE, IOLDSD
             END IF
 *
+            I1 = N / 2
+            DO J = 1, I1
+               LLWORK( J ) = .TRUE.
+            END DO
+            DO J = I1 + 1, N
+               LLWORK( J ) = .FALSE.
+            END DO
+            CALL CTGEVC3( 'R', 'S', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, CDUMMA, LDU, EVECTR, LDU,
+     $                    N, IN, WORK, LWORK, IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(R,S1)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            I1 = IN
+            DO J = 1, I1
+               LLWORK( J ) = .FALSE.
+            END DO
+            DO J = I1 + 1, N
+               LLWORK( J ) = .TRUE.
+            END DO
+            CALL CTGEVC3( 'R', 'S', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, CDUMMA, LDU,
+     $                    EVECTR( 1, I1+1 ), LDU, N, IN, WORK, LWORK,
+     $                    IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(R,S2)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            CALL CGET52( .FALSE., N, S1, LDA, P1, LDA, EVECTR, LDU,
+     $                   ALPHA1, BETA1, WORK, RWORK, DUMMA( 1 ) )
+            RESULT( 11 ) = MAX( RESULT( 11 ), DUMMA( 1 ) )
+            IF( DUMMA( 2 ).GT.THRESH ) THEN
+               WRITE( NOUNIT, FMT = 9998 )'Right',
+     $            'CTGEVC3(HOWMNY=S)', DUMMA( 2 ), N, JTYPE, IOLDSD
+            END IF
+*
 *           12: Compute the right eigenvector Matrix with
 *               back transforming:
 *
@@ -1102,6 +1201,24 @@
             IF( DUMMA( 2 ).GT.THRESH ) THEN
                WRITE( NOUNIT, FMT = 9998 )'Right', 'CTGEVC(HOWMNY=B)',
      $            DUMMA( 2 ), N, JTYPE, IOLDSD
+            END IF
+*
+            CALL CLACPY( 'F', N, N, Z, LDU, EVECTR, LDU )
+            CALL CTGEVC3( 'R', 'B', LLWORK, N, S1, LDA, P1, LDA,
+     $                    ALPHA1, BETA1, CDUMMA, LDU, EVECTR, LDU,
+     $                    N, IN, WORK, LWORK, IINFO )
+            IF( IINFO.NE.0 ) THEN
+               WRITE( NOUNIT, FMT = 9999 )'CTGEVC3(R,B)', IINFO, N,
+     $            JTYPE, IOLDSD
+               INFO = ABS( IINFO )
+               GO TO 210
+            END IF
+            CALL CGET52( .FALSE., N, H, LDA, T, LDA, EVECTR, LDU,
+     $                   ALPHA1, BETA1, WORK, RWORK, DUMMA( 1 ) )
+            RESULT( 12 ) = MAX( RESULT( 12 ), DUMMA( 1 ) )
+            IF( DUMMA( 2 ).GT.THRESH ) THEN
+               WRITE( NOUNIT, FMT = 9998 )'Right',
+     $            'CTGEVC3(HOWMNY=B)', DUMMA( 2 ), N, JTYPE, IOLDSD
             END IF
 *
 *           Tests 13--15 are done only on request

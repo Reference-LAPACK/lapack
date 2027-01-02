@@ -147,7 +147,8 @@ set(SLASRC
    ssysv_aa.f ssytrf_aa.f ssytrs_aa.f
    ssysv_aa_2stage.f ssytrf_aa_2stage.f ssytrs_aa_2stage.f
    stbcon.f
-   stbrfs.f stbtrs.f stgevc.f stgex2.f stgexc.f stgsen.f
+   stbrfs.f stbtrs.f stgevc.f stgevc3.f stgex2.f stgexc.f stgsen.f
+   slal2s.f slalhs.f slalsl.f slalsr.f slau2s.f slauhs.f islanb.f islapb.f
    stgsja.f stgsna.f stgsy2.f stgsyl.f stpcon.f stprfs.f stptri.f
    stptrs.f
    strcon.f strevc.f strevc3.f strexc.f strrfs.f strsen.f strsna.f strsyl.f
@@ -250,7 +251,8 @@ set(CLASRC
    csytf2_rk.f csytrf_rk.f csytrf_aa.f csytrs_3.f csytrs_aa.f
    csytri_3.f csytri_3x.f csycon_3.f csysv_rk.f csysv_aa.f
    csysv_aa_2stage.f csytrf_aa_2stage.f csytrs_aa_2stage.f
-   ctbcon.f ctbrfs.f ctbtrs.f ctgevc.f ctgex2.f
+   ctbcon.f ctbrfs.f ctbtrs.f ctgevc.f ctgevc3.f ctgex2.f
+   clalsl.f clalsr.f iclanb.f iclapb.f
    ctgexc.f ctgsen.f ctgsja.f ctgsna.f ctgsy2.f ctgsyl.f ctpcon.f
    ctprfs.f ctptri.f
    ctptrs.f ctrcon.f ctrevc.f ctrevc3.f ctrexc.f ctrrfs.f ctrsen.f ctrsna.f
@@ -351,7 +353,8 @@ set(DLASRC
    dsysv_aa.f dsytrf_aa.f dsytrs_aa.f
    dsysv_aa_2stage.f dsytrf_aa_2stage.f dsytrs_aa_2stage.f
    dtbcon.f
-   dtbrfs.f dtbtrs.f dtgevc.f dtgex2.f dtgexc.f dtgsen.f
+   dtbrfs.f dtbtrs.f dtgevc.f dtgevc3.f dtgex2.f dtgexc.f dtgsen.f
+   dlal2s.f dlalhs.f dlalsl.f dlalsr.f dlau2s.f dlauhs.f idlanb.f idlapb.f
    dtgsja.f dtgsna.f dtgsy2.f dtgsyl.f dtpcon.f dtprfs.f dtptri.f
    dtptrs.f
    dtrcon.f dtrevc.f dtrevc3.f dtrexc.f dtrrfs.f dtrsen.f dtrsna.f dtrsyl.f
@@ -453,7 +456,8 @@ set(ZLASRC
    zsytf2_rk.f zsytrf_rk.f zsytrf_aa.f zsytrs_3.f
    zsysv_aa_2stage.f zsytrf_aa_2stage.f zsytrs_aa_2stage.f
    zsytri_3.f zsytri_3x.f zsycon_3.f zsysv_rk.f zsysv_aa.f
-   ztbcon.f ztbrfs.f ztbtrs.f ztgevc.f ztgex2.f
+   ztbcon.f ztbrfs.f ztbtrs.f ztgevc.f ztgevc3.f ztgex2.f
+   zlalsl.f zlalsr.f izlanb.f izlapb.f
    ztgexc.f ztgsen.f ztgsja.f ztgsna.f ztgsy2.f ztgsyl.f ztpcon.f
    ztprfs.f ztptri.f
    ztptrs.f ztrcon.f ztrevc.f ztrevc3.f ztrexc.f ztrrfs.f ztrsen.f ztrsna.f

@@ -23,7 +23,7 @@
 *>
 *> DERRGG tests the error exits for DGGES, DGGESX, DGGEV,  DGGEVX,
 *> DGGGLM, DGGHRD, DGGLSE, DGGQRF, DGGRQF, DGGSVD3,
-*> DGGSVP3, DHGEQZ, DORBDB, DORCSD, DTGEVC, DTGEXC, DTGSEN,
+*> DGGSVP3, DHGEQZ, DORBDB, DORCSD, DTGEVC, DTGEVC3, DTGEXC, DTGSEN,
 *> DTGSJA, DTGSNA, DGGES3, DGGEV3, and DTGSYL.
 *> \endverbatim
 *
@@ -99,7 +99,8 @@
 *     .. External Subroutines ..
       EXTERNAL           CHKXER, DGGES, DGGESX, DGGEV, DGGEVX, DGGGLM,
      $                   DGGHRD, DGGLSE, DGGQRF, DGGRQF,
-     $                   DHGEQZ, DORBDB, DORCSD, DTGEVC, DTGEXC, DTGSEN,
+     $                   DHGEQZ, DORBDB, DORCSD, DTGEVC, DTGEVC3,
+     $                   DTGEXC, DTGSEN,
      $                   DTGSJA, DTGSNA, DTGSYL, DGGHD3, DGGES3, DGGEV3,
      $                   DGGSVD3, DGGSVP3, XLAENV
 *     ..
@@ -305,6 +306,49 @@
      $                INFO )
          CALL CHKXER( 'DTGEVC', INFOT, NOUT, LERR, OK )
          NT = NT + 8
+*
+*        DTGEVC3
+*
+         SRNAMT = 'DTGEVC3'
+         R2( 1 ) = 0.0D0
+         R2( 2 ) = 0.0D0
+         INFOT = 1
+         CALL DTGEVC3( '/', 'A', SEL, 0, A, 1, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 2
+         CALL DTGEVC3( 'R', '/', SEL, 0, A, 1, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 4
+         CALL DTGEVC3( 'R', 'A', SEL, -1, A, 1, B, 1, R1, R2, R3, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 6
+         CALL DTGEVC3( 'R', 'A', SEL, 2, A, 1, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 8
+         CALL DTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 1, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 13
+         CALL DTGEVC3( 'L', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 15
+         CALL DTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 16
+         CALL DTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 1, M, W, LW, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 19
+         CALL DTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, R1, R2, R3, Q, 1,
+     $                 Z, 2, 2, M, W, 0, INFO )
+         CALL CHKXER( 'DTGEVC3', INFOT, NOUT, LERR, OK )
+         NT = NT + 9
 *
 *     Test error exits for the GSV path.
 *

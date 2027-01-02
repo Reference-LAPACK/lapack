@@ -23,7 +23,7 @@
 *>
 *> CERRGG tests the error exits for CGGES, CGGESX, CGGEV, CGGEVX,
 *> CGGES3, CGGEV3, CGGGLM, CGGHRD, CGGLSE, CGGQRF, CGGRQF,
-*> CGGSVD3, CGGSVP3, CHGEQZ, CTGEVC, CTGEXC, CTGSEN, CTGSJA,
+*> CGGSVD3, CGGSVP3, CHGEQZ, CTGEVC, CTGEVC3, CTGEXC, CTGSEN, CTGSJA,
 *> CTGSNA, CTGSYL, CUNBDB, and CUNCSD.
 *> \endverbatim
 *
@@ -102,7 +102,8 @@
 *     .. External Subroutines ..
       EXTERNAL           CGGES, CGGESX, CGGEV, CGGEVX, CGGGLM, CGGHRD,
      $                   CGGLSE, CGGQRF, CGGRQF, CHGEQZ,
-     $                   CHKXER, CTGEVC, CTGEXC, CTGSEN, CTGSJA, CTGSNA,
+     $                   CHKXER, CTGEVC, CTGEVC3, CTGEXC, CTGSEN,
+     $                   CTGSJA, CTGSNA,
      $                   CTGSYL, CUNBDB, CUNCSD, CGGES3, CGGEV3, CGGHD3,
      $                   CGGSVD3, CGGSVP3, XLAENV
 *     ..
@@ -308,6 +309,47 @@
      $                RW, INFO )
          CALL CHKXER( 'CTGEVC', INFOT, NOUT, LERR, OK )
          NT = NT + 8
+*
+*        CTGEVC3
+*
+         SRNAMT = 'CTGEVC3'
+         INFOT = 1
+         CALL CTGEVC3( '/', 'A', SEL, 0, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 2
+         CALL CTGEVC3( 'R', '/', SEL, 0, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 4
+         CALL CTGEVC3( 'R', 'A', SEL, -1, A, 1, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 1, 0, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 6
+         CALL CTGEVC3( 'R', 'A', SEL, 2, A, 1, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 8
+         CALL CTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 1, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 12
+         CALL CTGEVC3( 'L', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 14
+         CALL CTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 1, 2, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 15
+         CALL CTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 1, M, W, LW, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         INFOT = 18
+         CALL CTGEVC3( 'R', 'A', SEL, 2, A, 2, B, 2, ALPHA, BETA, Q,
+     $                 1, Z, 2, 2, M, W, 0, INFO )
+         CALL CHKXER( 'CTGEVC3', INFOT, NOUT, LERR, OK )
+         NT = NT + 9
 *
 *     Test error exits for the GSV path.
 *
