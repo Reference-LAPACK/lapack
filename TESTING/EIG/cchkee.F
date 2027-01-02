@@ -122,7 +122,7 @@
 *> CGG             26     CCHKGG (routines)
 *> CGS             26     CDRGES
 *> CGX              5     CDRGSX
-*> CGV             26     CDRGEV
+*> CGV             30     CDRGEV
 *> CXV              2     CDRGVX
 *> CSG             21     CDRVSG
 *> CHB             15     CCHKHB
@@ -2310,7 +2310,7 @@
 *              CGGEV (Eigenvalue/vector form)
 *        -------------------------------------------------
 *
-         MAXTYP = 26
+         MAXTYP = 30
          NTYPES = MIN( MAXTYP, NTYPES )
          IF( NTYPES.LE.0 ) THEN
             WRITE( NOUT, FMT = 9990 )C3

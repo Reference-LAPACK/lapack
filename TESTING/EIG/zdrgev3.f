@@ -176,6 +176,16 @@
 *>
 *> (26) Q ( T1, T2 ) Z     where T1 and T2 are random upper-triangular
 *>                         matrices.
+*>             t
+*> (27) ( big*J , I )      In types 27 to 30 the eigenvectors grow by
+*>                         about 1/ulp in each step of the solve in
+*>                         ZTGEVC.
+*>               t
+*> (28) ( small*J , I )
+*>                t
+*> (29) ( I, big*J  )
+*>                  t
+*> (30) ( I, small*J  )
 *>
 *> \endverbatim
 *
@@ -426,7 +436,7 @@
       PARAMETER          ( CZERO = ( 0.0D+0, 0.0D+0 ),
      $                   CONE = ( 1.0D+0, 0.0D+0 ) )
       INTEGER            MAXTYP
-      PARAMETER          ( MAXTYP = 26 )
+      PARAMETER          ( MAXTYP = 30 )
 *     ..
 *     .. Local Scalars ..
       LOGICAL            BADNN
@@ -459,29 +469,29 @@
       INTRINSIC          ABS, CONJG, DBLE, MAX, MIN, SIGN
 *     ..
 *     .. Data statements ..
-      DATA               KCLASS / 15*1, 10*2, 1*3 /
+      DATA               KCLASS / 15*1, 10*2, 1*3, 4*1 /
       DATA               KZ1 / 0, 1, 2, 1, 3, 3 /
       DATA               KZ2 / 0, 0, 1, 2, 1, 1 /
       DATA               KADD / 0, 0, 0, 0, 3, 2 /
       DATA               KATYPE / 0, 1, 0, 1, 2, 3, 4, 1, 4, 4, 1, 1, 4,
-     $                   4, 4, 2, 4, 5, 8, 7, 9, 4*4, 0 /
+     $                   4, 4, 2, 4, 5, 8, 7, 9, 4*4, 0, 2*2, 2*1 /
       DATA               KBTYPE / 0, 0, 1, 1, 2, -3, 1, 4, 1, 1, 4, 4,
-     $                   1, 1, -4, 2, -4, 8*8, 0 /
+     $                   1, 1, -4, 2, -4, 8*8, 0, 2*1, 2*2 /
       DATA               KAZERO / 6*1, 2, 1, 2*2, 2*1, 2*2, 3, 1, 3,
-     $                   4*5, 4*3, 1 /
+     $                   4*5, 4*3, 5*1 /
       DATA               KBZERO / 6*1, 1, 2, 2*1, 2*2, 2*1, 4, 1, 4,
-     $                   4*6, 4*4, 1 /
+     $                   4*6, 4*4, 5*1 /
       DATA               KAMAGN / 8*1, 2, 3, 2, 3, 2, 3, 7*1, 2, 3, 3,
-     $                   2, 1 /
+     $                   2, 1, 2, 3, 2*1 /
       DATA               KBMAGN / 8*1, 3, 2, 3, 2, 2, 3, 7*1, 3, 2, 3,
-     $                   2, 1 /
-      DATA               KTRIAN / 16*0, 10*1 /
+     $                   2, 1, 2*1, 2, 3 /
+      DATA               KTRIAN / 16*0, 10*1, 4*0 /
       DATA               LASIGN / 6*.FALSE., .TRUE., .FALSE., 2*.TRUE.,
      $                   2*.FALSE., 3*.TRUE., .FALSE., .TRUE.,
-     $                   3*.FALSE., 5*.TRUE., .FALSE. /
+     $                   3*.FALSE., 5*.TRUE., 5*.FALSE. /
       DATA               LBSIGN / 7*.FALSE., .TRUE., 2*.FALSE.,
      $                   2*.TRUE., 2*.FALSE., .TRUE., .FALSE., .TRUE.,
-     $                   9*.FALSE. /
+     $                   13*.FALSE. /
 *     ..
 *     .. Executable Statements ..
 *
@@ -942,7 +952,9 @@
      $      'alpha, beta=0,1            21=random alpha, beta=0,1',
      $      / ' Large & Small Matrices:', / '  22=(large, small)   ',
      $      '23=(small,large)    24=(small,small)    25=(large,large)',
-     $      / '  26=random O(1) matrices.' )
+     $      / '  26=random O(1) matrices.         27=(large*J'', I)',
+     $      / '  28=(small*J'', I)                  29=(I, large*J'')',
+     $      / '  30=(I, small*J'')' )
 *
  9993 FORMAT( / ' Tests performed:    ',
      $      / ' 1 = max | ( b A - a B )''*l | / const.,',

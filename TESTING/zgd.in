@@ -5,7 +5,7 @@ ZGV               Data for the Complex Nonsymmetric Eigenvalue Driver
 10                Threshold for test ratios
 T                 Put T to test the error exits
 0                 Code to interpret the seed
-ZGV 26            Test all 26 matrix types
+ZGV 30            Test all 30 matrix types
 ZGS               Data for the Complex Nonsymmetric Schur Form Driver
 5                 Number of matrix dimensions
 2 6 10 12 20 30   Matrix dimensions
